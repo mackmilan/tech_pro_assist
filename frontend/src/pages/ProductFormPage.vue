@@ -87,7 +87,7 @@ async function loadData() {
       };
     }
   } catch (err: any) {
-    error.value = err.response?.data?.message || 'Erro ao carregar dados do produto.';
+    error.value = err.response?.data?.message || 'Failed to load product data.';
   } finally {
     loading.value = false;
   }
@@ -95,7 +95,7 @@ async function loadData() {
 
 async function handleSubmit() {
   if (!form.value.name.trim()) {
-    error.value = 'Nome do produto é obrigatório.';
+    error.value = 'Product name is required.';
     return;
   }
   saving.value = true;
@@ -113,9 +113,9 @@ async function handleSubmit() {
     } else {
       await api.post('/products', payload);
     }
-    router.push('/erp/produtos');
+    router.push('/erp/products');
   } catch (err: any) {
-    error.value = err.response?.data?.message || 'Erro ao salvar produto.';
+    error.value = err.response?.data?.message || 'Failed to save product.';
   } finally {
     saving.value = false;
   }
@@ -138,14 +138,14 @@ onMounted(loadData);
   <div class="max-w-4xl space-y-6">
     <!-- Breadcrumb & Title -->
     <div>
-      <RouterLink to="/erp/produtos" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">
-        ← Voltar aos Produtos
+      <RouterLink to="/erp/products" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">
+        ← Back aos Products
       </RouterLink>
       <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900">
-        {{ isEdit ? 'Editar Produto' : 'Novo Produto' }}
+        {{ isEdit ? 'Edit Product' : 'New Product' }}
       </h1>
       <p class="text-sm text-slate-500">
-        Preencha os dados do item, parâmetros de venda e configurações fiscais.
+        Enter product details, pricing, and tax settings.
       </p>
     </div>
 
@@ -155,34 +155,34 @@ onMounted(loadData);
     </div>
 
     <form class="space-y-6" @submit.prevent="handleSubmit">
-      <!-- Section: Dados Principais -->
+      <!-- Section: General Details -->
       <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-2xs space-y-4">
-        <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">Informações Gerais</h2>
+        <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">General Information</h2>
 
         <div class="grid gap-4 sm:grid-cols-2">
           <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-700">Nome do Produto *</label>
+            <label class="block text-xs font-semibold text-slate-700">Product Name *</label>
             <input
               v-model="form.name"
               type="text"
               required
-              placeholder="Ex: iPhone 15 Pro 128GB Titânio Natural"
+              placeholder="e.g. iPhone 15 Pro 128GB Natural Titanium"
               class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             />
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-700">SKU / Código Interno</label>
+            <label class="block text-xs font-semibold text-slate-700">SKU / Internal Code</label>
             <input
               v-model="form.sku"
               type="text"
-              placeholder="Deixe em branco para gerar automático"
+              placeholder="Leave blank to generate automatically"
               class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 font-mono"
             />
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-700">Código de Barras (EAN / UPC)</label>
+            <label class="block text-xs font-semibold text-slate-700">Barcode (EAN / UPC)</label>
             <input
               v-model="form.barcode"
               type="text"
@@ -193,47 +193,47 @@ onMounted(loadData);
 
           <div>
             <div class="flex items-center justify-between mb-1">
-              <label class="block text-xs font-semibold text-slate-700">Categoria</label>
+              <label class="block text-xs font-semibold text-slate-700">Category</label>
               <button
                 type="button"
                 class="text-xs font-semibold text-indigo-600 hover:text-indigo-800"
                 @click="showQuickCategory = true"
               >
-                + Nova Categoria
+                + New Category
               </button>
             </div>
             <SearchableCombobox
               v-model="form.categoryId"
               :options="categories.map(c => ({ value: c.id, label: c.name }))"
-              placeholder="Selecione a categoria..."
+              placeholder="Select a category..."
             />
           </div>
 
           <div>
             <div class="flex items-center justify-between mb-1">
-              <label class="block text-xs font-semibold text-slate-700">Marca</label>
+              <label class="block text-xs font-semibold text-slate-700">Brand</label>
               <button
                 type="button"
                 class="text-xs font-semibold text-indigo-600 hover:text-indigo-800"
                 @click="showQuickBrand = true"
               >
-                + Nova Marca
+                + New Brand
               </button>
             </div>
             <SearchableCombobox
               v-model="form.brandId"
               :options="brands.map(b => ({ value: b.id, label: b.name }))"
-              placeholder="Selecione a marca..."
+              placeholder="Select a brand..."
             />
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-700">Descrição do Produto</label>
+          <label class="block text-xs font-semibold text-slate-700">Product Description</label>
           <textarea
             v-model="form.description"
             rows="3"
-            placeholder="Especificações técnicas, compatibilidade ou observações..."
+            placeholder="Technical specifications, compatibility, or notes..."
             class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
           ></textarea>
         </div>
@@ -241,21 +241,21 @@ onMounted(loadData);
         <div class="flex flex-wrap items-center gap-6 pt-2">
           <label class="inline-flex items-center gap-2 cursor-pointer text-sm font-medium text-slate-700">
             <input v-model="form.active" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-            Produto Ativo no Catálogo
+            Product Active in Catalog
           </label>
           <label class="inline-flex items-center gap-2 cursor-pointer text-sm font-medium text-slate-700">
             <input v-model="form.isSupply" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-            Insumo / Peça para Assistência Técnica
+            Supply / Repair Part
           </label>
         </div>
       </div>
 
-      <!-- Section: Precificação -->
+      <!-- Section: Pricing -->
       <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-2xs space-y-4">
-        <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">Precificação & Margem</h2>
+        <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">Pricing & Margin</h2>
         <div class="grid gap-4 sm:grid-cols-2">
           <div>
-            <label class="block text-xs font-semibold text-slate-700">Preço de Venda (R$) *</label>
+            <label class="block text-xs font-semibold text-slate-700">Sale Price (BRL) *</label>
             <input
               v-model.number="form.salePrice"
               type="number"
@@ -266,7 +266,7 @@ onMounted(loadData);
             />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700">Preço de Custo Médio (R$)</label>
+            <label class="block text-xs font-semibold text-slate-700">Average Cost (BRL)</label>
             <input
               v-model.number="form.costPrice"
               type="number"
@@ -278,16 +278,16 @@ onMounted(loadData);
         </div>
       </div>
 
-      <!-- Section: Fiscal -->
+      <!-- Section: Tax -->
       <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-2xs space-y-4">
-        <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">Parâmetros Fiscais (NFC-e / NF-e)</h2>
+        <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">Tax Settings (Brazilian Electronic Invoices)</h2>
         <div class="grid gap-4 sm:grid-cols-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700">NCM</label>
             <input
               v-model="form.fiscal.ncm"
               type="text"
-              placeholder="Ex: 85171300"
+              placeholder="e.g. 85171300"
               class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             />
           </div>
@@ -296,12 +296,12 @@ onMounted(loadData);
             <input
               v-model="form.fiscal.cest"
               type="text"
-              placeholder="Ex: 2105300"
+              placeholder="e.g. 2105300"
               class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700">CFOP Padrão</label>
+            <label class="block text-xs font-semibold text-slate-700">Default CFOP</label>
             <input
               v-model="form.fiscal.cfop"
               type="text"
@@ -310,14 +310,14 @@ onMounted(loadData);
             />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700">Origem da Mercadoria</label>
+            <label class="block text-xs font-semibold text-slate-700">Item Origin</label>
             <select
               v-model="form.fiscal.origin"
               class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             >
-              <option value="0">0 - Nacional</option>
-              <option value="1">1 - Estrangeira (Importação direta)</option>
-              <option value="2">2 - Estrangeira (Adquirida no mercado interno)</option>
+              <option value="0">0 - Domestic</option>
+              <option value="1">1 - Foreign (direct import)</option>
+              <option value="2">2 - Foreign (purchased domestically)</option>
             </select>
           </div>
           <div>
@@ -330,7 +330,7 @@ onMounted(loadData);
             />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700">Alíquota ICMS (%)</label>
+            <label class="block text-xs font-semibold text-slate-700">ICMS Rate (%)</label>
             <input
               v-model.number="form.fiscal.icmsRate"
               type="number"
@@ -344,17 +344,17 @@ onMounted(loadData);
       <!-- Action Buttons -->
       <div class="flex items-center justify-end gap-3">
         <RouterLink
-          to="/erp/produtos"
+          to="/erp/products"
           class="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
         >
-          Cancelar
+          Cancel
         </RouterLink>
         <button
           type="submit"
           :disabled="saving"
           class="rounded-lg bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white shadow-2xs hover:bg-indigo-700 disabled:opacity-50 transition-colors"
         >
-          {{ saving ? 'Salvando...' : (isEdit ? 'Atualizar Produto' : 'Cadastrar Produto') }}
+          {{ saving ? 'Saving...' : (isEdit ? 'Update Product' : 'Create Product') }}
         </button>
       </div>
     </form>

@@ -21,7 +21,7 @@ async function bootstrap() {
 
   const port = process.env.PORT || 3000;
   await app.listen(port);
-  console.log(`🚀 Tech Pro Assist (Infocell ERP) rodando em http://localhost:${port}`);
-  console.log(`🔑 Login padrão: admin@infocell.com / admin123`);
+  console.log(`🚀 Tech Assist Pro is running at http://localhost:${port}`);
+  console.log(`🔑 Demo login: alex.morgan@techassistpro.com / Demo123!`);
 }
 bootstrap();

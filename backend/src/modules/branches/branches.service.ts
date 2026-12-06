@@ -55,7 +55,7 @@ export class BranchesService {
   async findOne(id: string) {
     const branch = await this.branchRepository.findOne({ where: { id } });
     if (!branch) {
-      throw new NotFoundException('Filial não encontrada.');
+      throw new NotFoundException('Branch not found.');
     }
     return branch;
   }
@@ -63,7 +63,7 @@ export class BranchesService {
   async create(dto: CreateBranchDto) {
     const existing = await this.branchRepository.findOne({ where: { code: dto.code } });
     if (existing) {
-      throw new ConflictException('Já existe uma filial com este código.');
+      throw new ConflictException('A branch with this code already exists.');
     }
 
     const branch = this.branchRepository.create({
@@ -79,13 +79,13 @@ export class BranchesService {
   async update(id: string, dto: UpdateBranchDto) {
     const branch = await this.branchRepository.findOne({ where: { id } });
     if (!branch) {
-      throw new NotFoundException('Filial não encontrada.');
+      throw new NotFoundException('Branch not found.');
     }
 
     if (dto.code && dto.code !== branch.code) {
       const existing = await this.branchRepository.findOne({ where: { code: dto.code } });
       if (existing && existing.id !== id) {
-        throw new ConflictException('Já existe uma filial com este código.');
+        throw new ConflictException('A branch with this code already exists.');
       }
       branch.code = dto.code;
     }
@@ -100,7 +100,7 @@ export class BranchesService {
   async remove(id: string) {
     const branch = await this.branchRepository.findOne({ where: { id } });
     if (!branch) {
-      throw new NotFoundException('Filial não encontrada.');
+      throw new NotFoundException('Branch not found.');
     }
     await this.branchRepository.softDelete(id);
     return { success: true };

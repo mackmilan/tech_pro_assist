@@ -102,16 +102,16 @@ function removeItem(index: number) {
 
 async function handleSubmit() {
   if (!form.value.fromBranchId || !form.value.toBranchId) {
-    error.value = 'Selecione a filial de origem e a filial de destino.';
+    error.value = 'Select both the source and destination branches.';
     return;
   }
   if (form.value.fromBranchId === form.value.toBranchId) {
-    error.value = 'A filial de destino não pode ser igual à de origem.';
+    error.value = 'The destination branch cannot be the same as the source branch.';
     return;
   }
   for (const itm of form.value.items) {
     if (!itm.productId || !itm.fromLocationId) {
-      error.value = 'Preencha o produto e a localização de origem para todos os itens.';
+      error.value = 'Select a product and source location for every line item.';
       return;
     }
   }
@@ -137,9 +137,9 @@ async function handleSubmit() {
 
   try {
     await api.post('/stock-transfers', payload);
-    router.push('/erp/transferencias');
+    router.push('/erp/stock-transfers');
   } catch (err: any) {
-    error.value = err.response?.data?.message || 'Erro ao criar transferência.';
+    error.value = err.response?.data?.message || 'Failed to create transfer.';
   } finally {
     saving.value = false;
   }
@@ -155,12 +155,12 @@ onMounted(async () => {
 <template>
   <div class="max-w-4xl space-y-6">
     <div>
-      <RouterLink to="/erp/transferencias" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">
-        ← Voltar às Transferências
+      <RouterLink to="/erp/stock-transfers" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">
+        ← Back to Transfers
       </RouterLink>
-      <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900">Nova Transferência entre Filiais</h1>
+      <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900">New Transfer Between Branches</h1>
       <p class="text-sm text-slate-500">
-        Mova produtos ou lotes de aparelhos entre lojas e depósitos com rastreamento transacional.
+        Move products or batches of devices between stores and warehouses with transaction tracking.
       </p>
     </div>
 
@@ -169,30 +169,30 @@ onMounted(async () => {
     </div>
 
     <form class="space-y-6" @submit.prevent="handleSubmit">
-      <!-- Section: Filiais -->
+      <!-- Section: Branches -->
       <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-2xs space-y-4">
-        <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">Origem e Destino</h2>
+        <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">Source and Destination</h2>
         <div class="grid gap-4 sm:grid-cols-2">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Filial de Origem *</label>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Source Branch *</label>
             <SearchableCombobox
               v-model="form.fromBranchId"
               :options="branches.map(b => ({ value: b.id, label: `${b.name} (${b.code})` }))"
-              placeholder="Selecione a filial de saída..."
+              placeholder="Select the source branch..."
             />
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Filial de Destino *</label>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Destination Branch *</label>
             <SearchableCombobox
               v-model="form.toBranchId"
               :options="branches.filter(b => b.id !== form.fromBranchId).map(b => ({ value: b.id, label: `${b.name} (${b.code})` }))"
-              placeholder="Selecione a filial recebedora..."
+              placeholder="Select the destination branch..."
             />
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-700">Data de Envio *</label>
+            <label class="block text-xs font-semibold text-slate-700">Transfer Date *</label>
             <input
               v-model="form.transferDate"
               type="date"
@@ -202,7 +202,7 @@ onMounted(async () => {
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-700">Previsão de Chegada</label>
+            <label class="block text-xs font-semibold text-slate-700">Expected Arrival Date</label>
             <input
               v-model="form.expectedArrivalDate"
               type="date"
@@ -212,26 +212,26 @@ onMounted(async () => {
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-700">Observações / Motivo da Remessa</label>
+          <label class="block text-xs font-semibold text-slate-700">Transfer Notes / Reason</label>
           <input
             v-model="form.notes"
             type="text"
-            placeholder="Ex: Abastecimento de estoque para o fim de semana"
+            placeholder="e.g. Restocking for the weekend"
             class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
           />
         </div>
       </div>
 
-      <!-- Section: Itens -->
+      <!-- Section: Items -->
       <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-2xs space-y-4">
         <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-          <h2 class="text-base font-bold text-slate-900">Itens a Transferir</h2>
+          <h2 class="text-base font-bold text-slate-900">Items to Transfer</h2>
           <button
             type="button"
             class="rounded-lg bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 transition-colors"
             @click="addItem"
           >
-            + Adicionar Item
+            + Add Item
           </button>
         </div>
 
@@ -242,34 +242,34 @@ onMounted(async () => {
             class="grid grid-cols-12 gap-3 items-end rounded-lg border border-slate-200 p-3 bg-slate-50/50"
           >
             <div class="col-span-12 sm:col-span-4">
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Produto *</label>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Product *</label>
               <SearchableCombobox
                 v-model="item.productId"
                 :options="products.map(p => ({ value: p.id, label: `${p.name} (${p.sku})` }))"
-                placeholder="Selecione o produto..."
+                placeholder="Select a product..."
               />
             </div>
 
             <div class="col-span-12 sm:col-span-3">
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Localização de Origem *</label>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Source Location *</label>
               <SearchableCombobox
                 v-model="item.fromLocationId"
                 :options="fromLocations.map(l => ({ value: l.id, label: `${l.name} (${l.code})` }))"
-                placeholder="Local saída..."
+                placeholder="Source location..."
               />
             </div>
 
             <div class="col-span-12 sm:col-span-3">
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Localização de Destino</label>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Destination Location</label>
               <SearchableCombobox
                 v-model="item.toLocationId"
                 :options="toLocations.map(l => ({ value: l.id, label: `${l.name} (${l.code})` }))"
-                placeholder="Local entrada..."
+                placeholder="Destination location..."
               />
             </div>
 
             <div class="col-span-10 sm:col-span-1">
-              <label class="block text-xs font-semibold text-slate-700">Qtd</label>
+              <label class="block text-xs font-semibold text-slate-700">Qty</label>
               <input
                 v-model.number="item.quantity"
                 type="number"
@@ -284,7 +284,7 @@ onMounted(async () => {
                 type="button"
                 :disabled="form.items.length <= 1"
                 class="text-red-500 hover:text-red-700 disabled:opacity-20 p-2"
-                title="Remover linha"
+                title="Remove line item"
                 @click="removeItem(idx)"
               >
                 ✕
@@ -296,7 +296,7 @@ onMounted(async () => {
         <div class="pt-3 border-t border-slate-100">
           <label class="flex items-center gap-2 text-sm font-semibold text-indigo-900 cursor-pointer">
             <input v-model="form.dispatchNow" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-            <span>Despachar imediatamente (debitar do estoque de origem e colocar em trânsito)</span>
+            <span>Dispatch immediately (deduct from source stock and mark as in transit)</span>
           </label>
         </div>
       </div>
@@ -304,17 +304,17 @@ onMounted(async () => {
       <!-- Action buttons -->
       <div class="flex items-center justify-end gap-3">
         <RouterLink
-          to="/erp/transferencias"
+          to="/erp/stock-transfers"
           class="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
         >
-          Cancelar
+          Cancel
         </RouterLink>
         <button
           type="submit"
           :disabled="saving"
           class="rounded-lg bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white shadow-2xs hover:bg-indigo-700 disabled:opacity-50 transition-colors"
         >
-          {{ saving ? 'Salvando...' : (form.dispatchNow ? 'Criar e Despachar' : 'Criar Transferência') }}
+          {{ saving ? 'Saving...' : (form.dispatchNow ? 'Create and Dispatch' : 'Create Transfer') }}
         </button>
       </div>
     </form>

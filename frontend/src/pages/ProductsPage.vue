@@ -24,14 +24,14 @@ const showDeleteDialog = ref(false);
 const productToDelete = ref<Product | null>(null);
 
 const columns = [
-  { key: 'sku', label: 'SKU / Código' },
-  { key: 'name', label: 'Nome do Produto' },
-  { key: 'category', label: 'Categoria' },
-  { key: 'brand', label: 'Marca' },
-  { key: 'salePrice', label: 'Preço Venda' },
-  { key: 'costPrice', label: 'Preço Custo' },
+  { key: 'sku', label: 'SKU / Code' },
+  { key: 'name', label: 'Product Name' },
+  { key: 'category', label: 'Category' },
+  { key: 'brand', label: 'Brand' },
+  { key: 'salePrice', label: 'Sale Price' },
+  { key: 'costPrice', label: 'Cost Price' },
   { key: 'active', label: 'Status' },
-  { key: 'actions', label: 'Ações', class: 'text-right' },
+  { key: 'actions', label: 'Actions', class: 'text-right' },
 ];
 
 async function loadFilters() {
@@ -43,7 +43,7 @@ async function loadFilters() {
     categories.value = catRes.data.data || [];
     brands.value = brandRes.data.data || [];
   } catch (err) {
-    console.error('Erro ao carregar filtros:', err);
+    console.error('Failed to load filters:', err);
   }
 }
 
@@ -62,7 +62,7 @@ async function loadProducts() {
     products.value = res.data.data || [];
     total.value = res.data.total || 0;
   } catch (err) {
-    console.error('Erro ao carregar produtos:', err);
+    console.error('Failed to load products:', err);
   } finally {
     loading.value = false;
   }
@@ -86,12 +86,12 @@ async function executeDelete() {
     productToDelete.value = null;
     loadProducts();
   } catch (err) {
-    console.error('Erro ao excluir produto:', err);
+    console.error('Failed to delete product:', err);
   }
 }
 
 function formatCurrency(val?: number) {
-  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val || 0);
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'BRL' }).format(val || 0);
 }
 
 onMounted(async () => {
@@ -105,22 +105,22 @@ onMounted(async () => {
     <!-- Header -->
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600">ERP · Catálogo</p>
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Produtos</h1>
-        <p class="text-sm text-slate-500">Cadastro e consulta de smartphones, acessórios e peças de reposição.</p>
+        <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600">ERP · Catalog</p>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Products</h1>
+        <p class="text-sm text-slate-500">Manage smartphones, accessories, and replacement parts.</p>
       </div>
       <div class="flex items-center gap-2">
         <RouterLink
-          to="/erp/produtos/importar"
+          to="/erp/products/import"
           class="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 transition-colors"
         >
-          Importar Lote
+          Import Batch
         </RouterLink>
         <RouterLink
-          to="/erp/produtos/novo"
+          to="/erp/products/new"
           class="rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white shadow-2xs hover:bg-indigo-700 transition-colors"
         >
-          + Novo Produto
+          + New Product
         </RouterLink>
       </div>
     </div>
@@ -128,32 +128,32 @@ onMounted(async () => {
     <!-- Filters Bar -->
     <div class="grid gap-3 sm:grid-cols-4 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
       <div class="sm:col-span-2">
-        <label class="block text-xs font-medium text-slate-600 mb-1">Buscar por nome, SKU ou código de barras</label>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Search by name, SKU, or barcode</label>
         <div class="relative">
           <input
             v-model="search"
             type="text"
-            placeholder="Digite para buscar..."
+            placeholder="Type to search..."
             class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             @input="page = 1; loadProducts()"
           />
         </div>
       </div>
       <div>
-        <label class="block text-xs font-medium text-slate-600 mb-1">Categoria</label>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Category</label>
         <SearchableCombobox
           v-model="selectedCategory"
-          :options="[{ value: '', label: 'Todas as categorias' }, ...categories.map(c => ({ value: c.id, label: c.name }))]"
-          placeholder="Todas as categorias"
+          :options="[{ value: '', label: 'All categories' }, ...categories.map(c => ({ value: c.id, label: c.name }))]"
+          placeholder="All categories"
           @update:model-value="page = 1; loadProducts()"
         />
       </div>
       <div>
-        <label class="block text-xs font-medium text-slate-600 mb-1">Marca</label>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Brand</label>
         <SearchableCombobox
           v-model="selectedBrand"
-          :options="[{ value: '', label: 'Todas as marcas' }, ...brands.map(b => ({ value: b.id, label: b.name }))]"
-          placeholder="Todas as marcas"
+          :options="[{ value: '', label: 'All brands' }, ...brands.map(b => ({ value: b.id, label: b.name }))]"
+          placeholder="All brands"
           @update:model-value="page = 1; loadProducts()"
         />
       </div>
@@ -167,7 +167,7 @@ onMounted(async () => {
       :total="total"
       :page="page"
       :per-page="perPage"
-      empty-message="Nenhum produto cadastrado no catálogo."
+      empty-message="No products found in the catalog."
       @page-change="handlePageChange"
     >
       <template #row="{ item }">
@@ -177,7 +177,7 @@ onMounted(async () => {
         </td>
         <td class="px-4 py-3">
           <div class="font-medium text-slate-900">{{ item.name }}</div>
-          <div v-if="item.isSupply" class="text-xs text-amber-600 font-semibold">Peça / Insumo Técnico</div>
+          <div v-if="item.isSupply" class="text-xs text-amber-600 font-semibold">Part / Technical Supply</div>
         </td>
         <td class="px-4 py-3 text-slate-600">{{ item.category?.name || '—' }}</td>
         <td class="px-4 py-3 text-slate-600">{{ item.brand?.name || '—' }}</td>
@@ -188,16 +188,16 @@ onMounted(async () => {
             class="inline-flex rounded-full px-2 py-0.5 text-xs font-semibold"
             :class="item.active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'"
           >
-            {{ item.active ? 'Ativo' : 'Inativo' }}
+            {{ item.active ? 'Active' : 'Inactive' }}
           </span>
         </td>
         <td class="px-4 py-3 text-right">
           <div class="inline-flex items-center gap-2">
             <RouterLink
-              :to="`/erp/produtos/${item.id}/editar`"
+              :to="`/erp/products/${item.id}/edit`"
               class="text-xs font-semibold text-indigo-600 hover:text-indigo-900"
             >
-              Editar
+              Edit
             </RouterLink>
             <span class="text-slate-300">|</span>
             <button
@@ -205,7 +205,7 @@ onMounted(async () => {
               class="text-xs font-semibold text-red-600 hover:text-red-900"
               @click="confirmDelete(item)"
             >
-              Excluir
+              Delete
             </button>
           </div>
         </td>
@@ -215,9 +215,9 @@ onMounted(async () => {
     <!-- Delete Confirmation Dialog -->
     <ConfirmationDialog
       :show="showDeleteDialog"
-      title="Excluir Produto"
-      :message="`Tem certeza que deseja excluir o produto '${productToDelete?.name}'? O produto não será mais exibido no catálogo.`"
-      confirm-label="Sim, Excluir"
+      title="Delete Product"
+      :message="`Are you sure you want to delete product '${productToDelete?.name}'? The product will no longer appear in the catalog.`"
+      confirm-label="Yes, Delete"
       danger
       @confirm="executeDelete"
       @cancel="showDeleteDialog = false"

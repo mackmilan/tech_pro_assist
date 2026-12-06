@@ -42,7 +42,7 @@ export class StockUnit {
   unitCost: number;
 
   @Column({ type: 'varchar', length: 50, nullable: true })
-  source?: string | null; // 'fornecedor', 'aparelho', 'avulso'
+  source?: string | null; // 'supplier', 'device', 'miscellaneous'
 
   @Column({ type: 'simple-json', default: '{}' })
   attributes: Record<string, any>; // e.g. { imei: '...', imei2: '...', serial_number: '...' }

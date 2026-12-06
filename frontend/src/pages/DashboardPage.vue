@@ -30,7 +30,7 @@ onMounted(async () => {
       transfers: trRes.data.total || 0,
     };
   } catch (err) {
-    console.error('Erro ao carregar estatísticas:', err);
+    console.error('Failed to load statistics:', err);
   } finally {
     loading.value = false;
   }
@@ -38,40 +38,40 @@ onMounted(async () => {
 
 const cards = [
   {
-    title: 'Catálogo de Produtos',
-    desc: 'Celulares, peças, acessórios e controle unitário por IMEI.',
-    link: '/erp/produtos',
-    actionText: 'Gerenciar Produtos →',
+    title: 'Product Catalog',
+    desc: 'Phones, parts, accessories, and per-unit IMEI tracking.',
+    link: '/erp/products',
+    actionText: 'Manage Products →',
   },
   {
-    title: 'Compras & Recebimento',
-    desc: 'Ordens de compra com fornecedores e conferência física com bipagem de IMEI.',
-    link: '/erp/compras',
-    actionText: 'Ver Compras →',
+    title: 'Purchasing & Receiving',
+    desc: 'Purchase orders from suppliers with physical checks and IMEI scanning.',
+    link: '/erp/purchase-orders',
+    actionText: 'View Purchases →',
   },
   {
-    title: 'Estoque por Filial',
-    desc: 'Saldos, unidades e endereçamento físico nas localizações da filial.',
-    link: '/erp/estoque',
-    actionText: 'Consultar Estoque →',
+    title: 'Stock by Branch',
+    desc: 'Balances, units, and physical locations within each branch.',
+    link: '/erp/stock',
+    actionText: 'View Stock →',
   },
   {
-    title: 'Transferências entre Filiais',
-    desc: 'Rastreamento de transferências com status pendente, em trânsito e concluído.',
-    link: '/erp/transferencias',
-    actionText: 'Ver Transferências →',
+    title: 'Transfers Between Branches',
+    desc: 'Track transfers with pending, in-transit, and completed statuses.',
+    link: '/erp/stock-transfers',
+    actionText: 'View Transfers →',
   },
   {
-    title: 'Lançamento Avulso (Entrada)',
-    desc: 'Entrada de aparelhos seminovos comprados no balcão e peças avulsas.',
-    link: '/erp/estoque/novo-lancamento',
-    actionText: 'Novo Lançamento →',
+    title: 'Manual Stock Entry',
+    desc: 'Record used devices purchased from walk-in customers and individual parts.',
+    link: '/erp/stock/entry',
+    actionText: 'New Entry →',
   },
   {
-    title: 'Auditoria de Inventário',
-    desc: 'Conferência física rápida de saldo e pesquisa de aparelhos por código de barras/IMEI.',
-    link: '/erp/inventario',
-    actionText: 'Abrir Inventário →',
+    title: 'Inventory Audit',
+    desc: 'Quick physical stock counts and device lookup by barcode or IMEI.',
+    link: '/erp/inventory',
+    actionText: 'Open Inventory →',
   },
 ];
 </script>
@@ -80,52 +80,52 @@ const cards = [
   <div class="space-y-8">
     <!-- Header -->
     <div>
-      <p class="text-sm font-semibold uppercase tracking-wider text-indigo-600">Módulo</p>
-      <h1 class="mt-1 text-3xl font-bold tracking-tight text-slate-900">ERP & Gestão de Estoque</h1>
+      <p class="text-sm font-semibold uppercase tracking-wider text-indigo-600">Module</p>
+      <h1 class="mt-1 text-3xl font-bold tracking-tight text-slate-900">ERP & Inventory Management</h1>
       <p class="mt-2 text-sm text-slate-600">
-        Gerencie compras, catálogo de produtos, estoque multi-filial e movimentações na filial
-        <strong class="text-indigo-700">{{ authStore.activeBranch?.name || 'Matriz' }}</strong>.
+        Manage purchasing, product catalog, multi-branch inventory, and branch stock movements for
+        <strong class="text-indigo-700">{{ authStore.activeBranch?.name || 'Head Office' }}</strong>.
       </p>
     </div>
 
     <!-- Quick Stats -->
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Produtos no Catálogo</p>
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Products in Catalog</p>
         <p class="mt-2 text-3xl font-bold text-slate-900">{{ loading ? '...' : stats.products }}</p>
-        <RouterLink to="/erp/produtos" class="mt-3 block text-xs font-semibold text-indigo-600 hover:text-indigo-800">
-          Ver todos os produtos →
+        <RouterLink to="/erp/products" class="mt-3 block text-xs font-semibold text-indigo-600 hover:text-indigo-800">
+          View all products →
         </RouterLink>
       </div>
 
       <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Ordens de Compra</p>
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Purchase Orders</p>
         <p class="mt-2 text-3xl font-bold text-slate-900">{{ loading ? '...' : stats.purchaseOrders }}</p>
-        <RouterLink to="/erp/compras" class="mt-3 block text-xs font-semibold text-indigo-600 hover:text-indigo-800">
-          Ver pedidos de compra →
+        <RouterLink to="/erp/purchase-orders" class="mt-3 block text-xs font-semibold text-indigo-600 hover:text-indigo-800">
+          View purchase orders →
         </RouterLink>
       </div>
 
       <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Localizações de Estoque</p>
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Stock Locations</p>
         <p class="mt-2 text-3xl font-bold text-slate-900">{{ loading ? '...' : stats.locations }}</p>
-        <RouterLink to="/erp/localizacoes" class="mt-3 block text-xs font-semibold text-indigo-600 hover:text-indigo-800">
-          Gerenciar localizações →
+        <RouterLink to="/erp/stock-locations" class="mt-3 block text-xs font-semibold text-indigo-600 hover:text-indigo-800">
+          Manage locations →
         </RouterLink>
       </div>
 
       <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Transferências</p>
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Transfers</p>
         <p class="mt-2 text-3xl font-bold text-slate-900">{{ loading ? '...' : stats.transfers }}</p>
-        <RouterLink to="/erp/transferencias" class="mt-3 block text-xs font-semibold text-indigo-600 hover:text-indigo-800">
-          Acompanhar trânsito →
+        <RouterLink to="/erp/stock-transfers" class="mt-3 block text-xs font-semibold text-indigo-600 hover:text-indigo-800">
+          Track shipments →
         </RouterLink>
       </div>
     </div>
 
     <!-- Modules Grid -->
     <div>
-      <h2 class="text-lg font-bold text-slate-900 mb-4">Rotinas Operacionais do ERP</h2>
+      <h2 class="text-lg font-bold text-slate-900 mb-4">ERP Operations</h2>
       <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         <article
           v-for="(card, i) in cards"
@@ -137,7 +137,7 @@ const cards = [
               <span class="rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-700">
                 0{{ i + 1 }}
               </span>
-              <span class="text-xs font-medium text-slate-400">Operação</span>
+              <span class="text-xs font-medium text-slate-400">Operations</span>
             </div>
             <h3 class="mt-4 text-base font-bold text-slate-900">{{ card.title }}</h3>
             <p class="mt-1 text-sm text-slate-600 leading-relaxed">{{ card.desc }}</p>

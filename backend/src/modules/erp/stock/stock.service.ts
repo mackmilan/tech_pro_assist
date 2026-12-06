@@ -52,7 +52,7 @@ export class StockService {
 
   async findLocation(id: string) {
     const loc = await this.locationRepo.findOne({ where: { id }, relations: ['branch'] });
-    if (!loc) throw new NotFoundException('Localização não encontrada.');
+    if (!loc) throw new NotFoundException('Location not found.');
     return loc;
   }
 
@@ -215,13 +215,13 @@ export class StockService {
   }) {
     return this.dataSource.transaction(async (manager) => {
       const branch = await manager.findOne(Branch, { where: { id: data.branch_id } });
-      if (!branch) throw new NotFoundException('Filial não encontrada.');
+      if (!branch) throw new NotFoundException('Branch not found.');
 
       const location = await manager.findOne(StockLocation, { where: { id: data.stock_location_id } });
-      if (!location) throw new NotFoundException('Localização de estoque não encontrada.');
+      if (!location) throw new NotFoundException('Stock location not found.');
 
       const product = await manager.findOne(Product, { where: { id: data.product_id } });
-      if (!product) throw new NotFoundException('Produto não encontrado.');
+      if (!product) throw new NotFoundException('Product not found.');
 
       let stock = await manager.findOne(Stock, { where: { branchId: branch.id } });
       if (!stock) {
@@ -247,7 +247,7 @@ export class StockService {
         stockItem.quantity += qty;
       } else if (data.type === 'out' || data.type === 'transfer_out') {
         if (stockItem.quantity < qty) {
-          throw new BadRequestException(`Estoque insuficiente. Saldo atual: ${stockItem.quantity}.`);
+          throw new BadRequestException(`Insufficient stock. Current balance: ${stockItem.quantity}.`);
         }
         stockItem.quantity -= qty;
       } else if (data.type === 'adjustment') {

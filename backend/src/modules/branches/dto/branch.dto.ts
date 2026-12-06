@@ -1,11 +1,11 @@
 import { IsBoolean, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
 export class CreateBranchDto {
-  @IsNotEmpty({ message: 'Nome da filial é obrigatório' })
+  @IsNotEmpty({ message: 'Branch name is required' })
   @IsString()
   name: string;
 
-  @IsNotEmpty({ message: 'Código da filial é obrigatório' })
+  @IsNotEmpty({ message: 'Branch code is required' })
   @IsString()
   code: string;
 

@@ -19,10 +19,10 @@ const props = withDefaults(defineProps<{
   emptyMessage?: string;
 }>(), {
   multiple: false,
-  placeholder: 'Buscar ou selecionar…',
+  placeholder: 'Search or select…',
   disabled: false,
   required: false,
-  emptyMessage: 'Nenhuma opção encontrada.',
+  emptyMessage: 'No options found.',
 });
 const emit = defineEmits<{
   'update:modelValue': [value: string | string[] | null];
@@ -137,7 +137,7 @@ function handleKeydown(event: KeyboardEvent) {
       <template v-if="multiple">
         <span v-for="option in selectedOptions" :key="option.value" class="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-2 py-1 text-sm text-indigo-700">
           {{ option.label }}
-          <button v-if="!disabled" type="button" class="rounded text-indigo-700 hover:text-indigo-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500" :aria-label="`Remover ${option.label}`" @click="remove(option.value)">×</button>
+          <button v-if="!disabled" type="button" class="rounded text-indigo-700 hover:text-indigo-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500" :aria-label="`Remove ${option.label}`" @click="remove(option.value)">×</button>
         </span>
       </template>
       <input

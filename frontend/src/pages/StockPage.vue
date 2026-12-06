@@ -15,12 +15,12 @@ const perPage = ref(15);
 const total = ref(0);
 
 const columns = [
-  { key: 'sku', label: 'SKU / Código' },
-  { key: 'product', label: 'Produto' },
-  { key: 'category', label: 'Categoria' },
-  { key: 'quantity', label: 'Saldo Disponível' },
-  { key: 'unitCount', label: 'Unidades com IMEI' },
-  { key: 'actions', label: 'Ações', class: 'text-right' },
+  { key: 'sku', label: 'SKU / Code' },
+  { key: 'product', label: 'Product' },
+  { key: 'category', label: 'Category' },
+  { key: 'quantity', label: 'Available Balance' },
+  { key: 'unitCount', label: 'Units with IMEI' },
+  { key: 'actions', label: 'Actions', class: 'text-right' },
 ];
 
 async function loadStock() {
@@ -38,7 +38,7 @@ async function loadStock() {
     stockItems.value = res.data.data || [];
     total.value = res.data.total || 0;
   } catch (err) {
-    console.error('Erro ao carregar estoque:', err);
+    console.error('Failed to load stock:', err);
   } finally {
     loading.value = false;
   }
@@ -58,25 +58,25 @@ onMounted(loadStock);
   <div class="space-y-6">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600">ERP · Estoque</p>
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Estoque por Filial</h1>
+        <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600">ERP · Inventory</p>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Stock by Branch</h1>
         <p class="text-sm text-slate-500">
-          Saldos em tempo real na filial
+          Real-time stock balances at
           <strong class="text-indigo-700">{{ authStore.activeBranch?.name }}</strong>.
         </p>
       </div>
       <div class="flex items-center gap-2">
         <RouterLink
-          to="/erp/inventario"
+          to="/erp/inventory"
           class="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
         >
-          Auditoria de Inventário
+          Inventory Audit
         </RouterLink>
         <RouterLink
-          to="/erp/estoque/novo-lancamento"
+          to="/erp/stock/entry"
           class="rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white shadow-2xs hover:bg-indigo-700 transition-colors"
         >
-          + Novo Lançamento (Entrada/Ajuste)
+          + New Entry (Stock In/Adjustment)
         </RouterLink>
       </div>
     </div>
@@ -86,7 +86,7 @@ onMounted(loadStock);
       <input
         v-model="search"
         type="text"
-        placeholder="Buscar saldo por produto ou SKU..."
+        placeholder="Search stock by product or SKU..."
         class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
         @input="page = 1; loadStock()"
       />
@@ -100,7 +100,7 @@ onMounted(loadStock);
       :total="total"
       :page="page"
       :per-page="perPage"
-      empty-message="Nenhum item com saldo registrado nesta filial."
+      empty-message="No stock items recorded for this branch."
       @page-change="handlePageChange"
     >
       <template #row="{ item }">
@@ -119,21 +119,21 @@ onMounted(loadStock);
             class="inline-flex rounded-full px-2.5 py-1 text-xs font-bold"
             :class="item.quantity > 0 ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-700'"
           >
-            {{ item.quantity }} un
+            {{ item.quantity }} units
           </span>
         </td>
         <td class="px-4 py-3 text-xs text-slate-600">
           <span v-if="item.units?.length > 0" class="rounded bg-purple-50 px-2 py-0.5 text-purple-700 font-semibold">
-            {{ item.units.length }} aparelhos
+            {{ item.units.length }} devices
           </span>
           <span v-else class="text-slate-400">—</span>
         </td>
         <td class="px-4 py-3 text-right">
           <RouterLink
-            :to="`/erp/estoque/novo-lancamento?product_id=${item.productId}`"
+            :to="`/erp/stock/entry?product_id=${item.productId}`"
             class="text-xs font-semibold text-indigo-600 hover:text-indigo-900"
           >
-            Ajustar Saldo →
+            Adjust Balance →
           </RouterLink>
         </td>
       </template>

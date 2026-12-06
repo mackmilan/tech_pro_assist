@@ -25,7 +25,7 @@ export class BrandsService {
 
   async findOne(id: string) {
     const brand = await this.brandRepository.findOne({ where: { id } });
-    if (!brand) throw new NotFoundException('Marca não encontrada.');
+    if (!brand) throw new NotFoundException('Brand not found.');
     return brand;
   }
 

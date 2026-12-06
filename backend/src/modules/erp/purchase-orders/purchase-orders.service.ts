@@ -76,7 +76,7 @@ export class PurchaseOrdersService {
       where: { id },
       relations: ['branch', 'supplier', 'items', 'items.product'],
     });
-    if (!order) throw new NotFoundException('Pedido de compra não encontrado.');
+    if (!order) throw new NotFoundException('Purchase order not found.');
     return order;
   }
 
@@ -99,7 +99,7 @@ export class PurchaseOrdersService {
     }>;
   }) {
     if (!data.items || data.items.length === 0) {
-      throw new BadRequestException('O pedido deve conter ao menos um item.');
+      throw new BadRequestException('A purchase order must contain at least one item.');
     }
 
     const number = data.number || this.generateOrderNumber();
@@ -159,10 +159,10 @@ export class PurchaseOrdersService {
   async update(id: string, data: any) {
     const order = await this.findOne(id);
     if (order.status === 'received') {
-      throw new BadRequestException('Pedido já recebido não pode ser alterado.');
+      throw new BadRequestException('A received purchase order cannot be modified.');
     }
     if (order.status === 'cancelled') {
-      throw new BadRequestException('Pedido cancelado não pode ser alterado.');
+      throw new BadRequestException('A cancelled purchase order cannot be modified.');
     }
 
     return this.dataSource.transaction(async (manager) => {
@@ -214,7 +214,7 @@ export class PurchaseOrdersService {
   async approve(id: string) {
     const order = await this.findOne(id);
     if (order.status !== 'draft') {
-      throw new BadRequestException('Apenas pedidos em rascunho podem ser aprovados.');
+      throw new BadRequestException('Only draft purchase orders can be approved.');
     }
     order.status = 'approved';
     await this.orderRepo.save(order);
@@ -240,15 +240,15 @@ export class PurchaseOrdersService {
   ) {
     const order = await this.findOne(id);
     if (order.status === 'received') {
-      throw new BadRequestException('Este pedido já foi recebido.');
+      throw new BadRequestException('This purchase order has already been received.');
     }
     if (order.status === 'cancelled') {
-      throw new BadRequestException('Não é possível receber um pedido cancelado.');
+      throw new BadRequestException('A cancelled purchase order cannot be received.');
     }
 
     const defaultLocationId = data.location_id;
     if (!defaultLocationId) {
-      throw new BadRequestException('Informe a localização de estoque para recebimento.');
+      throw new BadRequestException('Specify a stock location for receiving.');
     }
 
     // Inbound each item
@@ -262,7 +262,7 @@ export class PurchaseOrdersService {
         condition_id: conditionId,
         unit_cost: unitCost,
         stock_location_id: locId,
-        source: 'fornecedor',
+        source: 'supplier',
         attributes: u.attributes || {},
       }));
 
@@ -274,9 +274,9 @@ export class PurchaseOrdersService {
         quantity: orderItem.quantity,
         unit_cost: unitCost,
         condition_id: conditionId || undefined,
-        source: 'fornecedor',
+        source: 'supplier',
         reference: order.number,
-        notes: `Recebimento de compra - Pedido ${order.number}`,
+        notes: `Purchase receipt - Order ${order.number}`,
         units,
       });
     }
@@ -291,7 +291,7 @@ export class PurchaseOrdersService {
   async cancel(id: string) {
     const order = await this.findOne(id);
     if (order.status === 'received') {
-      throw new BadRequestException('Pedido já recebido não pode ser cancelado diretamente.');
+      throw new BadRequestException('A received purchase order cannot be cancelled directly.');
     }
     order.status = 'cancelled';
     await this.orderRepo.save(order);

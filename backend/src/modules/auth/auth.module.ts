@@ -12,7 +12,7 @@ import { JwtStrategy } from './jwt.strategy';
     TypeOrmModule.forFeature([User]),
     PassportModule,
     JwtModule.register({
-      secret: process.env.JWT_SECRET || 'infocell_super_secret_jwt_key_2026',
+      secret: process.env.JWT_SECRET || 'tech_assist_pro_super_secret_jwt_key_2026',
       signOptions: { expiresIn: '7d' },
     }),
   ],

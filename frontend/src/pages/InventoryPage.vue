@@ -19,12 +19,12 @@ const adjusting = ref(false);
 const adjustError = ref('');
 
 const columns = [
-  { key: 'sku', label: 'SKU / Código' },
-  { key: 'product', label: 'Produto' },
-  { key: 'barcode', label: 'Código de Barras' },
-  { key: 'systemQty', label: 'Saldo Sistema' },
-  { key: 'imeis', label: 'Unidades / IMEIs' },
-  { key: 'actions', label: 'Ações', class: 'text-right' },
+  { key: 'sku', label: 'SKU / Code' },
+  { key: 'product', label: 'Product' },
+  { key: 'barcode', label: 'Barcode' },
+  { key: 'systemQty', label: 'System Balance' },
+  { key: 'imeis', label: 'Units / IMEIs' },
+  { key: 'actions', label: 'Actions', class: 'text-right' },
 ];
 
 async function loadInventory() {
@@ -40,7 +40,7 @@ async function loadInventory() {
     });
     stockItems.value = res.data.data || [];
   } catch (err) {
-    console.error('Erro ao carregar inventário:', err);
+    console.error('Failed to load inventory:', err);
   } finally {
     loading.value = false;
   }
@@ -49,7 +49,7 @@ async function loadInventory() {
 function openAdjust(item: any) {
   activeItem.value = item;
   countedQuantity.value = item.quantity;
-  adjustNotes.value = 'Conferência física de inventário';
+  adjustNotes.value = 'Physical inventory count';
   adjustError.value = '';
   showAdjustModal.value = true;
 }
@@ -66,7 +66,7 @@ async function saveAdjustment() {
     });
     const defaultLoc = locRes.data.data?.[0];
     if (!defaultLoc) {
-      throw new Error('Crie ao menos uma localização de estoque antes de ajustar.');
+      throw new Error('Create at least one stock location before adjusting inventory.');
     }
 
     await api.post('/stock-movements', {
@@ -75,14 +75,14 @@ async function saveAdjustment() {
       product_id: activeItem.value.productId,
       type: 'adjustment',
       quantity: Number(countedQuantity.value),
-      reference: 'INVENTÁRIO',
+      reference: 'INVENTORY AUDIT',
       notes: adjustNotes.value,
     });
 
     showAdjustModal.value = false;
     loadInventory();
   } catch (err: any) {
-    adjustError.value = err.message || err.response?.data?.message || 'Erro ao ajustar saldo.';
+    adjustError.value = err.message || err.response?.data?.message || 'Failed to adjust stock balance.';
   } finally {
     adjusting.value = false;
   }
@@ -97,10 +97,10 @@ onMounted(loadInventory);
   <div class="space-y-6">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600">ERP · Operação & Estoque</p>
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Auditoria & Inventário</h1>
+        <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600">ERP · Operations & Inventory</p>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Audit & Inventory</h1>
         <p class="text-sm text-slate-500">
-          Conferência rápida de contagem física e leitura assistida de código de barras ou IMEI na filial
+          Quick physical counts and assisted barcode or IMEI scanning at
           <strong class="text-slate-800">{{ authStore.activeBranch?.name }}</strong>.
         </p>
       </div>
@@ -109,13 +109,13 @@ onMounted(loadInventory);
     <!-- Search / Barcode Scanner input -->
     <div class="rounded-xl border border-indigo-100 bg-indigo-50/50 p-4">
       <label class="block text-xs font-bold uppercase tracking-wider text-indigo-900 mb-1.5">
-        Bipagem ou busca por Código de Barras / SKU / IMEI:
+        Scan or search by barcode / SKU / IMEI:
       </label>
       <div class="flex gap-2">
         <input
           v-model="search"
           type="text"
-          placeholder="Aponte o leitor de código de barras ou digite..."
+          placeholder="Scan a barcode or type here..."
           class="flex-1 rounded-lg border border-indigo-200 bg-white px-3.5 py-2 text-sm font-mono focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
           @input="loadInventory"
         />
@@ -124,7 +124,7 @@ onMounted(loadInventory);
           class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-2xs hover:bg-indigo-700"
           @click="loadInventory"
         >
-          Filtrar
+          Filter
         </button>
       </div>
     </div>
@@ -134,7 +134,7 @@ onMounted(loadInventory);
       :columns="columns"
       :items="stockItems"
       :loading="loading"
-      empty-message="Nenhum item encontrado no inventário."
+      empty-message="No inventory items found."
     >
       <template #row="{ item }">
         <td class="px-4 py-3 font-mono text-xs font-bold text-slate-900">{{ item.product?.sku }}</td>
@@ -145,7 +145,7 @@ onMounted(loadInventory);
         <td class="px-4 py-3 font-mono text-xs text-slate-600">{{ item.product?.barcode || '—' }}</td>
         <td class="px-4 py-3">
           <span class="rounded-full bg-slate-100 px-3 py-1 font-mono text-xs font-bold text-slate-800">
-            {{ item.quantity }} un
+            {{ item.quantity }} units
           </span>
         </td>
         <td class="px-4 py-3">
@@ -166,16 +166,16 @@ onMounted(loadInventory);
             class="rounded bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 transition-colors"
             @click="openAdjust(item)"
           >
-            Ajustar Contagem
+            Adjust Count
           </button>
         </td>
       </template>
     </DataGrid>
 
-    <!-- Modal Ajustar Contagem -->
+    <!-- Modal Adjust Count -->
     <Modal
       :show="showAdjustModal"
-      title="Ajuste de Inventário / Contagem Física"
+      title="Inventory Adjustment / Physical Count"
       max-width="md"
       @close="showAdjustModal = false"
     >
@@ -185,11 +185,11 @@ onMounted(loadInventory);
         <div class="rounded-lg bg-slate-50 p-3 text-sm">
           <p class="font-bold text-slate-900">{{ activeItem.product?.name }}</p>
           <p class="text-xs text-slate-500 font-mono mt-0.5">SKU: {{ activeItem.product?.sku }}</p>
-          <p class="text-xs text-slate-700 mt-2">Saldo registrado no sistema: <strong>{{ activeItem.quantity }} un</strong></p>
+          <p class="text-xs text-slate-700 mt-2">System balance: <strong>{{ activeItem.quantity }} units</strong></p>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-700">Nova Quantidade Contada *</label>
+          <label class="block text-xs font-semibold text-slate-700">New Counted Quantity *</label>
           <input
             v-model.number="countedQuantity"
             type="number"
@@ -200,11 +200,11 @@ onMounted(loadInventory);
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-700">Justificativa / Observação</label>
+          <label class="block text-xs font-semibold text-slate-700">Reason / Note</label>
           <input
             v-model="adjustNotes"
             type="text"
-            placeholder="Ex: Auditoria semanal de gaveta"
+            placeholder="e.g. Weekly drawer audit"
             class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
           />
         </div>
@@ -215,7 +215,7 @@ onMounted(loadInventory);
           class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
           @click="showAdjustModal = false"
         >
-          Cancelar
+          Cancel
         </button>
         <button
           type="button"
@@ -223,7 +223,7 @@ onMounted(loadInventory);
           class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
           @click="saveAdjustment"
         >
-          {{ adjusting ? 'Salvando...' : 'Aplicar Ajuste' }}
+          {{ adjusting ? 'Saving...' : 'Apply Adjustment' }}
         </button>
       </template>
     </Modal>

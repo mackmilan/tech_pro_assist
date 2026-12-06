@@ -50,7 +50,7 @@ export class UsersService {
   async findOne(id: string) {
     const user = await this.userRepository.findOne({ where: { id } });
     if (!user) {
-      throw new NotFoundException('Usuário não encontrado.');
+      throw new NotFoundException('User not found.');
     }
     const { password, ...result } = user;
     return result;
@@ -59,7 +59,7 @@ export class UsersService {
   async create(dto: CreateUserDto) {
     const existing = await this.userRepository.findOne({ where: { email: dto.email } });
     if (existing) {
-      throw new ConflictException('Já existe um usuário com este e-mail.');
+      throw new ConflictException('A user with this email already exists.');
     }
 
     const hashedPassword = await bcrypt.hash(dto.password, 10);
@@ -78,17 +78,17 @@ export class UsersService {
   async update(id: string, dto: UpdateUserDto, currentUserId?: string) {
     const user = await this.userRepository.findOne({ where: { id } });
     if (!user) {
-      throw new NotFoundException('Usuário não encontrado.');
+      throw new NotFoundException('User not found.');
     }
 
     if (dto.active === false && currentUserId === id) {
-      throw new BadRequestException('Você não pode desativar seu próprio usuário.');
+      throw new BadRequestException('You cannot deactivate your own account.');
     }
 
     if (dto.email && dto.email !== user.email) {
       const existing = await this.userRepository.findOne({ where: { email: dto.email } });
       if (existing && existing.id !== id) {
-        throw new ConflictException('Já existe um usuário com este e-mail.');
+        throw new ConflictException('A user with this email already exists.');
       }
       user.email = dto.email;
     }
@@ -112,11 +112,11 @@ export class UsersService {
 
   async remove(id: string, currentUserId?: string) {
     if (currentUserId === id) {
-      throw new BadRequestException('Você não pode excluir seu próprio usuário.');
+      throw new BadRequestException('You cannot delete your own account.');
     }
     const user = await this.userRepository.findOne({ where: { id } });
     if (!user) {
-      throw new NotFoundException('Usuário não encontrado.');
+      throw new NotFoundException('User not found.');
     }
     await this.userRepository.softDelete(id);
     return { success: true };

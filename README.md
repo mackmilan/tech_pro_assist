@@ -1,152 +1,167 @@
-# Tech Pro Assist - Módulo ERP (Refatoração Infocell)
+# Tech Assist Pro - ERP Module
 
-Este projeto é a refatoração completa do módulo **ERP** do sistema `infocell_php` (originalmente em Laravel 12 + Keycloak), migrado para uma arquitetura moderna, desacoplada e de alta performance:
+This project is a complete modernization of an ERP module, originally built with Laravel 12 and Keycloak, into a decoupled, high-performance architecture:
 
 - **Backend**: [NestJS](https://nestjs.com/) (TypeScript) + [TypeORM](https://typeorm.io/) + [SQLite3](https://www.sqlite.org/)
 - **Frontend**: [Vue 3](https://vuejs.org/) (Composition API, `<script setup>`, TypeScript) + [Vite](https://vitejs.dev/) + [Tailwind CSS v4](https://tailwindcss.com/) + [Pinia](https://pinia.vuejs.org/) + [Vue Router](https://router.vuejs.org/)
-- **Autenticação**: Remoção total do **Keycloak**, substituído por autenticação nativa JWT local com senhas criptografadas via `bcrypt` no SQLite.
+- **Authentication**: Local JWT authentication with bcrypt-hashed passwords stored in SQLite. Keycloak is not required.
 
 ---
 
-## 🚀 Arquitetura e Estrutura
+## Architecture and Structure
 
 ```
 tech_pro_assist/
-├── backend/                  # API NestJS + TypeORM + SQLite
-│   ├── data/                 # Banco de dados SQLite (database.sqlite)
+├── backend/                  # NestJS API + TypeORM + SQLite
+│   ├── data/                 # SQLite database (database.sqlite)
 │   ├── src/
 │   │   ├── modules/
-│   │   │   ├── auth/         # Autenticação JWT local (Login, Me, Guards)
-│   │   │   ├── users/        # Gestão de Usuários no SQLite
-│   │   │   ├── branches/     # Gestão de Filiais (Multi-branch)
+│   │   │   ├── auth/         # Local JWT authentication (login, current user, guards)
+│   │   │   ├── users/        # SQLite user management
+│   │   │   ├── branches/     # Multi-branch management
 │   │   │   ├── erp/
-│   │   │   │   ├── categories/          # Categorias hierárquicas
-│   │   │   │   ├── brands/              # Marcas
-│   │   │   │   ├── suppliers/           # Fornecedores
-│   │   │   │   ├── product-conditions/  # Condições de produto (Novo, Seminovo...)
-│   │   │   │   ├── product-attributes/  # Atributos dinâmicos
-│   │   │   │   ├── products/            # Produtos e atributos fiscais (NCM, CEST...)
-│   │   │   │   ├── stock/               # Estoque, localizações, movimentações e IMEIs
-│   │   │   │   ├── purchase-orders/     # Pedidos de compra e recebimento de mercadorias
-│   │   │   │   └── stock-transfers/     # Transferências entre filiais/locais
-│   │   │   └── seed/         # Carga inicial automática de dados essenciais
+│   │   │   │   ├── categories/          # Hierarchical categories
+│   │   │   │   ├── brands/              # Brands
+│   │   │   │   ├── suppliers/           # Suppliers
+│   │   │   │   ├── product-conditions/  # Product conditions (new, pre-owned, etc.)
+│   │   │   │   ├── product-attributes/  # Custom product attributes
+│   │   │   │   ├── products/            # Products and tax attributes (NCM, CEST, etc.)
+│   │   │   │   ├── stock/               # Inventory, locations, movements, and IMEIs
+│   │   │   │   ├── purchase-orders/     # Purchase orders and goods receiving
+│   │   │   │   └── stock-transfers/     # Transfers between branches and locations
+│   │   │   └── seed/         # Automatic initial data setup
 │   │   └── main.ts
-│   └── test-e2e.js           # Suíte de testes E2E automatizados
+│   └── test-e2e.js           # End-to-end test suite
 │
-├── frontend/                 # SPA Vue 3 + Tailwind CSS v4
+├── frontend/                 # Vue 3 SPA + Tailwind CSS v4
 │   ├── src/
-│   │   ├── api/              # Cliente Axios configurado com interceptor JWT
-│   │   ├── stores/           # Stores Pinia (auth, filial ativa)
-│   │   ├── components/       # Componentes reutilizáveis (DataGrid, Combobox, Modais rápidos)
-│   │   ├── layouts/          # Layout principal (Sidebar, Header, seletor de Filial)
-│   │   ├── pages/            # Telas completas do ERP
-│   │   └── router/           # Rotas e guards de navegação
+│   │   ├── api/              # Axios client with JWT interceptor
+│   │   ├── stores/           # Pinia stores (authentication, active branch)
+│   │   ├── components/       # Reusable components (data grid, combobox, quick modals)
+│   │   ├── layouts/          # Main layout (sidebar, header, branch selector)
+│   │   ├── pages/            # ERP screens
+│   │   └── router/           # Routes and navigation guards
 │   └── vite.config.ts
 │
-└── package.json              # Scripts raiz para orquestração
+└── package.json              # Root orchestration scripts
 ```
 
 ---
 
-## 🛠️ Funcionalidades do Módulo ERP
+## ERP Features
 
-1. **Catálogo & Produtos**:
-   - Cadastro detalhado de produtos com SKU, código de barras EAN, preço de custo/venda, margem de lucro e controle de estoque mínimo.
-   - Suporte a produtos normais e serializados (rastreamento de aparelhos por IMEI/Número de Série).
-   - Consulta rápida por código de barras (`/api/v1/erp/products/by-barcode/:code`).
-   - Importação em massa de produtos via CSV / JSON.
-   - Categorias em árvore hierárquica, marcas, fornecedores e condições de produtos.
-   - Atributos dinâmicos e atributos fiscais por produto (NCM, CEST, Origem, CFOP, CSOSN).
+1. **Product Catalog**
+   - Detailed product records with SKU, EAN barcode, cost and sale prices, profit margin, and minimum stock control.
+   - Supports standard and serialized products, including device tracking by IMEI or serial number.
+   - Quick barcode lookup (`/api/v1/erp/products/by-barcode/:code`).
+   - Bulk product import from CSV or JSON.
+   - Hierarchical categories, brands, suppliers, and product conditions.
+   - Custom and tax attributes per product (NCM, CEST, origin, CFOP, CSOSN).
 
-2. **Gestão de Estoque & Localizações**:
-   - Controle multi-filial com suporte a múltiplas localizações de estoque por filial (ex: *Estoque Central*, *Vitrine Loja*, *Assistência*).
-   - Movimentações de estoque com tipagem: Entrada, Saída, Transferência e Ajuste/Balanço.
-   - Rastreamento individualizado de unidades serializadas (IMEI 1, IMEI 2, status de disponibilidade).
-   - Consulta de saldo consolidado em tempo real por produto e localização.
+2. **Inventory and Locations**
+   - Multi-branch inventory with multiple stock locations per branch (for example, central warehouse, store showcase, and repair bench).
+   - Stock movements for receipts, issues, transfers, and adjustments.
+   - Serialized unit tracking (IMEI 1, IMEI 2, and availability status).
+   - Consolidated real-time balance lookup by product and location.
 
-3. **Compras & Recebimento**:
-   - Fluxo completo de Pedidos de Compra: Rascunho (`draft`) ➔ Aprovado (`approved`) ➔ Recebido (`received`) ou Cancelado (`cancelled`).
-   - Geração automática sequencial de número de pedido (`PO-YYYYMMDD-XXXX`).
-   - Tela de recebimento físico no estoque: entrada automática das quantidades no estoque de destino e cadastramento dos IMEIs dos itens recebidos.
+3. **Purchasing and Receiving**
+   - Purchase order workflow: draft → approved → received or cancelled.
+   - Sequential purchase order numbers (`PO-YYYYMMDD-XXXX`).
+   - Goods receipt screen that adds quantities to the destination location and records received item IMEIs.
 
-4. **Transferências de Estoque**:
-   - Transferências entre filiais e/ou localizações com fluxo de status: Pendente ➔ Enviado ➔ Recebido ou Cancelado.
-   - Baixa e crédito atômicos de saldo de estoque com rastreamento das movimentações.
+4. **Stock Transfers**
+   - Transfers between branches and/or locations with pending, in-transit, completed, and cancelled statuses.
+   - Atomic inventory deductions and credits with movement tracking.
 
-5. **Auditoria e Inventário**:
-   - Painel para contagem física e ajuste manual de estoque com justificativa.
+5. **Inventory Audit**
+   - Physical stock counts and manual adjustments with a reason.
 
-6. **Usuários e Filiais (Local)**:
-   - Gerenciamento de filiais e usuários locais no SQLite.
-   - Seletor de filial ativa no cabeçalho do sistema.
-
----
-
-## 🔑 Credenciais Padrão (Seed Automático)
-
-Ao iniciar o backend pela primeira vez, o banco SQLite é inicializado e populado automaticamente com os dados básicos:
-
-- **E-mail:** `admin@infocell.com`
-- **Senha:** `admin123`
-- **Filial Padrão:** Matriz
-- **Localizações Padrão:** Estoque Central, Vitrine Loja
-- **Produtos de Exemplo:** iPhone 13 128GB (com IMEIs), Cabo USB-C Original, etc.
+6. **Users and Branches**
+   - Local user and branch management in SQLite.
+   - Active branch selector in the application header.
 
 ---
 
-## 💻 Como Executar o Projeto
+## Demo Account
 
-### 1. Pré-requisitos
-- Node.js 18+ (recomendado Node 20+)
-- npm ou pnpm
+On first startup, the backend initializes the SQLite database with starter data. The included user is fictional:
 
-### 2. Instalação das Dependências
-Na raiz do projeto:
+- **Name:** `Alex Morgan` (fictional demo user)
+- **Email:** `alex.morgan@techassistpro.com`
+- **Password:** `Demo123!`
+- **Default branch:** Head Office
+- **Default locations:** Central Warehouse, Store Showcase
+- **Sample products:** iPhone 15 Pro 128GB and a USB-C to Lightning cable.
+
+The existing local user records have been cleared. The seed creates this account only when the users table is empty; users added later are preserved on subsequent startups.
+
+---
+
+## Running the Project
+
+### 1. Prerequisites
+
+- Node.js 18+ (Node 20+ recommended)
+- npm or pnpm
+
+### 2. Install Dependencies
+
+From the project root:
+
 ```bash
 npm run install:all
 ```
 
-### 3. Rodar em Modo de Desenvolvimento
-Você pode iniciar o backend e o frontend em terminais separados ou em paralelo:
+### 3. Start in Development Mode
+
+Start the backend and frontend in separate terminals, or run them in parallel:
 
 **Backend (NestJS):**
+
 ```bash
 npm run dev:backend
-# Inicia em http://localhost:3000
+# Starts at http://localhost:3000
 ```
 
 **Frontend (Vue 3 + Vite):**
+
 ```bash
 npm run dev:frontend
-# Inicia em http://localhost:5173
+# Starts at http://localhost:5173
 ```
-*O frontend já está configurado com proxy reverso no Vite para redirecionar chamadas `/api` diretamente para o backend na porta 3000.*
+
+The frontend uses the Vite development proxy to forward `/api` requests to the backend on port 3000.
 
 ---
 
-## 🧪 Testes E2E Automatizados
+## End-to-End Tests
 
-Foi desenvolvida uma suíte de testes ponta a ponta que valida:
-- Autenticação e emissão de JWT local
-- Criação e listagem de usuários e filiais
-- Criação de produtos e atributos
-- Movimentação de estoque e persistência de IMEIs
-- Ciclo de vida de Pedido de Compra (criação, aprovação e recebimento em estoque)
-- Transferência de estoque entre filiais/localizações
+The existing end-to-end suite covers:
 
-Para executar os testes:
+- Authentication and local JWT issuance
+- User and branch creation and listing
+- Product and attribute creation
+- Stock movements and IMEI persistence
+- Purchase order lifecycle (creation, approval, and goods receipt)
+- Stock transfers between branches and locations
+
+Run the tests with:
+
 ```bash
 npm run test:e2e
 ```
 
 ---
 
-## 📦 Compilação para Produção
+## Production Build
 
-Para validar a tipagem TypeScript e gerar as versões de distribuição (`dist/`):
+To check TypeScript types and generate the distribution builds (`dist/`):
+
 ```bash
 npm run build
 ```
-Ou individualmente:
+
+Or build each application separately:
+
 - `npm run build:backend`
 - `npm run build:frontend`

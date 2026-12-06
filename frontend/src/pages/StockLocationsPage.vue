@@ -23,10 +23,10 @@ const showDeleteDialog = ref(false);
 const locationToDelete = ref<StockLocation | null>(null);
 
 const columns = [
-  { key: 'code', label: 'Código' },
-  { key: 'name', label: 'Nome da Localização' },
-  { key: 'type', label: 'Tipo' },
-  { key: 'actions', label: 'Ações', class: 'text-right' },
+  { key: 'code', label: 'Code' },
+  { key: 'name', label: 'Location Name' },
+  { key: 'type', label: 'Type' },
+  { key: 'actions', label: 'Actions', class: 'text-right' },
 ];
 
 async function loadLocations() {
@@ -41,7 +41,7 @@ async function loadLocations() {
     });
     locations.value = res.data.data || [];
   } catch (err) {
-    console.error('Erro ao carregar localizações:', err);
+    console.error('Failed to load locations:', err);
   } finally {
     loading.value = false;
   }
@@ -63,11 +63,11 @@ function openEditModal(loc: StockLocation) {
 
 async function saveLocation() {
   if (!form.value.name.trim() || !form.value.code.trim()) {
-    modalError.value = 'Nome e código da localização são obrigatórios.';
+    modalError.value = 'Location name and code are required.';
     return;
   }
   if (!authStore.activeBranch?.id) {
-    modalError.value = 'Nenhuma filial selecionada.';
+    modalError.value = 'No branch selected.';
     return;
   }
 
@@ -86,7 +86,7 @@ async function saveLocation() {
     showModal.value = false;
     loadLocations();
   } catch (err: any) {
-    modalError.value = err.response?.data?.message || 'Erro ao salvar localização.';
+    modalError.value = err.response?.data?.message || 'Failed to save location.';
   } finally {
     saving.value = false;
   }
@@ -105,20 +105,20 @@ async function executeDelete() {
     locationToDelete.value = null;
     loadLocations();
   } catch (err) {
-    console.error('Erro ao excluir localização:', err);
+    console.error('Failed to delete location:', err);
   }
 }
 
 function typeLabel(type: string) {
   switch (type) {
     case 'storage':
-      return { label: 'Depósito / Almoxarifado', class: 'bg-indigo-50 text-indigo-700' };
+      return { label: 'Warehouse / Storage', class: 'bg-indigo-50 text-indigo-700' };
     case 'showcase':
-      return { label: 'Vitrine / Loja', class: 'bg-emerald-50 text-emerald-700' };
+      return { label: 'Showcase / Store', class: 'bg-emerald-50 text-emerald-700' };
     case 'counter':
-      return { label: 'Balcão de Atendimento', class: 'bg-amber-50 text-amber-700' };
+      return { label: 'Service Counter', class: 'bg-amber-50 text-amber-700' };
     case 'technical_bench':
-      return { label: 'Bancada Técnica', class: 'bg-purple-50 text-purple-700' };
+      return { label: 'Repair Bench', class: 'bg-purple-50 text-purple-700' };
     default:
       return { label: type, class: 'bg-slate-100 text-slate-700' };
   }
@@ -133,10 +133,10 @@ onMounted(loadLocations);
   <div class="space-y-6">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600">ERP · Estoque</p>
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Localizações Físicas de Estoque</h1>
+        <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600">ERP · Inventory</p>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Physical Stock Locations</h1>
         <p class="text-sm text-slate-500">
-          Depósitos, corredores, vitrines e bancadas técnicas na filial
+          Warehouses, aisles, showcases, and service benches at
           <strong class="text-slate-800">{{ authStore.activeBranch?.name }}</strong>.
         </p>
       </div>
@@ -145,7 +145,7 @@ onMounted(loadLocations);
         class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-2xs hover:bg-indigo-700 transition-colors"
         @click="openCreateModal"
       >
-        + Nova Localização
+        + New Location
       </button>
     </div>
 
@@ -153,7 +153,7 @@ onMounted(loadLocations);
       <input
         v-model="search"
         type="text"
-        placeholder="Buscar localizações por nome ou código..."
+        placeholder="Search locations by name or code..."
         class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
         @input="loadLocations"
       />
@@ -163,7 +163,7 @@ onMounted(loadLocations);
       :columns="columns"
       :items="locations"
       :loading="loading"
-      empty-message="Nenhuma localização cadastrada para esta filial."
+      empty-message="No locations found for this branch."
     >
       <template #row="{ item }">
         <td class="px-4 py-3 font-mono text-xs font-bold text-slate-900">{{ item.code }}</td>
@@ -180,7 +180,7 @@ onMounted(loadLocations);
               class="text-xs font-semibold text-indigo-600 hover:text-indigo-900"
               @click="openEditModal(item)"
             >
-              Editar
+              Edit
             </button>
             <span class="text-slate-300">|</span>
             <button
@@ -188,7 +188,7 @@ onMounted(loadLocations);
               class="text-xs font-semibold text-red-600 hover:text-red-900"
               @click="confirmDelete(item)"
             >
-              Excluir
+              Delete
             </button>
           </div>
         </td>
@@ -197,43 +197,43 @@ onMounted(loadLocations);
 
     <Modal
       :show="showModal"
-      :title="editingLocation ? 'Editar Localização' : 'Nova Localização de Estoque'"
+      :title="editingLocation ? 'Edit Location' : 'New Stock Location'"
       max-width="md"
       @close="showModal = false"
     >
       <div class="space-y-4">
         <div v-if="modalError" class="rounded-lg bg-red-50 p-3 text-sm text-red-700">{{ modalError }}</div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700">Nome da Localização *</label>
+          <label class="block text-xs font-semibold text-slate-700">Location Name *</label>
           <input
             v-model="form.name"
             type="text"
             required
-            placeholder="Ex: Armário Superior de Peças"
+            placeholder="e.g. Upper Parts Cabinet"
             class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
           />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-700">Código / Sigla *</label>
+            <label class="block text-xs font-semibold text-slate-700">Code / Abbreviation *</label>
             <input
               v-model="form.code"
               type="text"
               required
-              placeholder="Ex: ARM-01"
+              placeholder="e.g. ARM-01"
               class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700">Tipo de Área</label>
+            <label class="block text-xs font-semibold text-slate-700">Location Type</label>
             <select
               v-model="form.type"
               class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             >
-              <option value="storage">Depósito Principal</option>
-              <option value="showcase">Vitrine / Balcão</option>
-              <option value="counter">Balcão de Vendas</option>
-              <option value="technical_bench">Bancada Técnica</option>
+              <option value="storage">Main Warehouse</option>
+              <option value="showcase">Showcase / Counter</option>
+              <option value="counter">Sales Counter</option>
+              <option value="technical_bench">Repair Bench</option>
             </select>
           </div>
         </div>
@@ -244,7 +244,7 @@ onMounted(loadLocations);
           class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
           @click="showModal = false"
         >
-          Cancelar
+          Cancel
         </button>
         <button
           type="button"
@@ -252,16 +252,16 @@ onMounted(loadLocations);
           class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
           @click="saveLocation"
         >
-          {{ saving ? 'Salvando...' : 'Salvar Localização' }}
+          {{ saving ? 'Saving...' : 'Save Location' }}
         </button>
       </template>
     </Modal>
 
     <ConfirmationDialog
       :show="showDeleteDialog"
-      title="Excluir Localização"
-      :message="`Tem certeza que deseja excluir a localização '${locationToDelete?.name}'?`"
-      confirm-label="Sim, Excluir"
+      title="Delete Location"
+      :message="`Are you sure you want to delete location '${locationToDelete?.name}'?`"
+      confirm-label="Yes, Delete"
       danger
       @confirm="executeDelete"
       @cancel="showDeleteDialog = false"

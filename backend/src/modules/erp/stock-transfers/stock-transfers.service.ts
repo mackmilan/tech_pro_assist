@@ -91,7 +91,7 @@ export class StockTransfersService {
         'items.toStockLocation',
       ],
     });
-    if (!transfer) throw new NotFoundException('Transferência não encontrada.');
+    if (!transfer) throw new NotFoundException('Transfer not found.');
     return transfer;
   }
 
@@ -113,10 +113,10 @@ export class StockTransfersService {
     }>;
   }) {
     if (data.from_branch_id === data.to_branch_id) {
-      throw new BadRequestException('A filial de origem e destino devem ser diferentes.');
+      throw new BadRequestException('The source and destination branches must be different.');
     }
     if (!data.items || data.items.length === 0) {
-      throw new BadRequestException('A transferência deve possuir ao menos um item.');
+      throw new BadRequestException('A transfer must contain at least one item.');
     }
 
     const number = this.generateTransferNumber();
@@ -165,7 +165,7 @@ export class StockTransfersService {
   async send(id: string) {
     const transfer = await this.findOne(id);
     if (transfer.status !== 'pending') {
-      throw new BadRequestException('Apenas transferências pendentes podem ser despachadas.');
+      throw new BadRequestException('Only pending transfers can be dispatched.');
     }
 
     await this.dataSource.transaction(async (manager) => {
@@ -178,7 +178,7 @@ export class StockTransfersService {
           type: 'transfer_out',
           quantity: item.quantity,
           reference: transfer.number,
-          notes: `Transferência enviada para filial ${transfer.toBranch?.name}`,
+          notes: `Transfer sent to branch ${transfer.toBranch?.name}`,
         });
 
         // If specific units were linked, mark them inactive during transit
@@ -206,7 +206,7 @@ export class StockTransfersService {
   ) {
     const transfer = await this.findOne(id);
     if (transfer.status !== 'in_transit') {
-      throw new BadRequestException('Apenas transferências em trânsito podem ser recebidas.');
+      throw new BadRequestException('Only in-transit transfers can be received.');
     }
 
     await this.dataSource.transaction(async (manager) => {
@@ -218,7 +218,7 @@ export class StockTransfersService {
 
         if (!toLocationId) {
           throw new BadRequestException(
-            `Informe a localização de destino para o produto ${item.product?.name}.`,
+            `Specify a destination location for product ${item.product?.name}.`,
           );
         }
 
@@ -230,7 +230,7 @@ export class StockTransfersService {
           type: 'transfer_in',
           quantity: item.quantity,
           reference: transfer.number,
-          notes: `Transferência recebida da filial ${transfer.fromBranch?.name}`,
+          notes: `Transfer received from branch ${transfer.fromBranch?.name}`,
         });
 
         // Move serialized units to target stock item and location
@@ -271,10 +271,10 @@ export class StockTransfersService {
   async cancel(id: string) {
     const transfer = await this.findOne(id);
     if (transfer.status === 'completed') {
-      throw new BadRequestException('Transferências concluídas não podem ser canceladas.');
+      throw new BadRequestException('Completed transfers cannot be cancelled.');
     }
     if (transfer.status === 'cancelled') {
-      throw new BadRequestException('Transferência já cancelada.');
+      throw new BadRequestException('Transfer has already been cancelled.');
     }
 
     await this.dataSource.transaction(async (manager) => {
@@ -288,7 +288,7 @@ export class StockTransfersService {
             type: 'in',
             quantity: item.quantity,
             reference: transfer.number,
-            notes: `Cancelamento de transferência para filial ${transfer.toBranch?.name}`,
+            notes: `Transfer cancellation for branch ${transfer.toBranch?.name}`,
           });
 
           if (item.stockUnitIds && item.stockUnitIds.length > 0) {

@@ -64,7 +64,7 @@ async function loadData() {
       };
     }
   } catch (err: any) {
-    error.value = err.response?.data?.message || 'Erro ao carregar dados.';
+    error.value = err.response?.data?.message || 'Failed to load data.';
   } finally {
     loading.value = false;
   }
@@ -86,9 +86,9 @@ async function handleSubmit() {
     } else {
       await api.post('/product-fiscal-attributes', payload);
     }
-    router.push('/erp/atributos-fiscais-produto');
+    router.push('/erp/product-fiscal-attributes');
   } catch (err: any) {
-    error.value = err.response?.data?.message || 'Erro ao salvar parâmetro fiscal.';
+    error.value = err.response?.data?.message || 'Failed to save tax settings.';
   } finally {
     saving.value = false;
   }
@@ -100,13 +100,13 @@ onMounted(loadData);
 <template>
   <div class="max-w-3xl space-y-6">
     <div>
-      <RouterLink to="/erp/atributos-fiscais-produto" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">
-        ← Voltar aos Parâmetros Fiscais
+      <RouterLink to="/erp/product-fiscal-attributes" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">
+        ← Back aos Tax Settings
       </RouterLink>
       <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900">
-        {{ isEdit ? 'Editar Regra Fiscal' : 'Nova Regra Fiscal' }}
+        {{ isEdit ? 'Edit Tax Rule' : 'New Tax Rule' }}
       </h1>
-      <p class="text-sm text-slate-500">Configuração de tributação padrão por produto ou por categoria.</p>
+      <p class="text-sm text-slate-500">Configure default tax settings by product or category.</p>
     </div>
 
     <div v-if="error" class="rounded-lg bg-red-50 p-4 text-sm font-medium text-red-700 border border-red-200">
@@ -116,34 +116,34 @@ onMounted(loadData);
     <form class="rounded-xl border border-slate-200 bg-white p-6 shadow-2xs space-y-5" @submit.prevent="handleSubmit">
       <!-- Target type selector -->
       <div>
-        <label class="block text-xs font-semibold text-slate-700 mb-2">Vincular Tributação A:</label>
+        <label class="block text-xs font-semibold text-slate-700 mb-2">Apply Tax Settings To:</label>
         <div class="flex items-center gap-6">
           <label class="flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer">
             <input v-model="form.targetType" type="radio" value="product" class="text-indigo-600 focus:ring-indigo-500" />
-            <span>Produto Específico</span>
+            <span>Specific Product</span>
           </label>
           <label class="flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer">
             <input v-model="form.targetType" type="radio" value="category" class="text-indigo-600 focus:ring-indigo-500" />
-            <span>Categoria Completa</span>
+            <span>Entire Category</span>
           </label>
         </div>
       </div>
 
       <div v-if="form.targetType === 'product'">
-        <label class="block text-xs font-semibold text-slate-700 mb-1">Produto *</label>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Product *</label>
         <SearchableCombobox
           v-model="form.productId"
           :options="products.map(p => ({ value: p.id, label: `${p.name} (${p.sku})` }))"
-          placeholder="Selecione o produto..."
+          placeholder="Select a product..."
         />
       </div>
 
       <div v-else>
-        <label class="block text-xs font-semibold text-slate-700 mb-1">Categoria *</label>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Category *</label>
         <SearchableCombobox
           v-model="form.categoryId"
           :options="categories.map(c => ({ value: c.id, label: c.name }))"
-          placeholder="Selecione a categoria..."
+          placeholder="Select a category..."
         />
       </div>
 
@@ -153,7 +153,7 @@ onMounted(loadData);
           <input
             v-model="form.ncm"
             type="text"
-            placeholder="Ex: 85171300"
+            placeholder="e.g. 85171300"
             class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
           />
         </div>
@@ -162,7 +162,7 @@ onMounted(loadData);
           <input
             v-model="form.cest"
             type="text"
-            placeholder="Ex: 2105300"
+            placeholder="e.g. 2105300"
             class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
           />
         </div>
@@ -176,14 +176,14 @@ onMounted(loadData);
           />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700">Origem da Mercadoria</label>
+          <label class="block text-xs font-semibold text-slate-700">Item Origin</label>
           <select
             v-model="form.origin"
             class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
           >
-            <option value="0">0 - Nacional</option>
-            <option value="1">1 - Estrangeira (Importação direta)</option>
-            <option value="2">2 - Estrangeira (Adquirida no mercado interno)</option>
+            <option value="0">0 - Domestic</option>
+            <option value="1">1 - Foreign (direct import)</option>
+            <option value="2">2 - Foreign (purchased domestically)</option>
           </select>
         </div>
         <div>
@@ -196,7 +196,7 @@ onMounted(loadData);
           />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700">Alíquota ICMS (%)</label>
+          <label class="block text-xs font-semibold text-slate-700">ICMS Rate (%)</label>
           <input
             v-model.number="form.icmsRate"
             type="number"
@@ -208,17 +208,17 @@ onMounted(loadData);
 
       <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
         <RouterLink
-          to="/erp/atributos-fiscais-produto"
+          to="/erp/product-fiscal-attributes"
           class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
         >
-          Cancelar
+          Cancel
         </RouterLink>
         <button
           type="submit"
           :disabled="saving"
           class="rounded-lg bg-indigo-600 px-5 py-2 text-sm font-semibold text-white shadow-2xs hover:bg-indigo-700 disabled:opacity-50"
         >
-          {{ saving ? 'Salvando...' : 'Salvar Parâmetros' }}
+          {{ saving ? 'Saving...' : 'Save Tax Settings' }}
         </button>
       </div>
     </form>

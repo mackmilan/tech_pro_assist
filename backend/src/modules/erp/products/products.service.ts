@@ -89,7 +89,7 @@ export class ProductsService {
       where: { id },
       relations: ['category', 'brand', 'fiscalAttributes'],
     });
-    if (!product) throw new NotFoundException('Produto não encontrado.');
+    if (!product) throw new NotFoundException('Product not found.');
     return product;
   }
 
@@ -116,7 +116,7 @@ export class ProductsService {
     const sku = data.sku || this.generateSku(data.name);
     const existing = await this.productRepository.findOne({ where: { sku } });
     if (existing) {
-      throw new ConflictException(`SKU "${sku}" já está em uso.`);
+      throw new ConflictException(`SKU "${sku}" is already in use.`);
     }
 
     const product = this.productRepository.create({
@@ -152,7 +152,7 @@ export class ProductsService {
     if (data.sku && data.sku !== product.sku) {
       const existing = await this.productRepository.findOne({ where: { sku: data.sku } });
       if (existing && existing.id !== id) {
-        throw new ConflictException(`SKU "${data.sku}" já está em uso.`);
+        throw new ConflictException(`SKU "${data.sku}" is already in use.`);
       }
       product.sku = data.sku;
     }
@@ -195,7 +195,7 @@ export class ProductsService {
     for (const [idx, item] of items.entries()) {
       try {
         if (!item.name) {
-          errors.push(`Linha ${idx + 1}: Nome do produto é obrigatório.`);
+          errors.push(`Row ${idx + 1}: Product name is required.`);
           continue;
         }
 
@@ -210,7 +210,7 @@ export class ProductsService {
           imported++;
         }
       } catch (err: any) {
-        errors.push(`Linha ${idx + 1}: ${err.message}`);
+        errors.push(`Row ${idx + 1}: ${err.message}`);
       }
     }
 

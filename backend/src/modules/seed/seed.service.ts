@@ -12,6 +12,7 @@ import { Brand } from '../erp/brands/brand.entity';
 import { Product } from '../erp/products/product.entity';
 import { Supplier } from '../erp/suppliers/supplier.entity';
 import { StockItem } from '../erp/stock/stock-item.entity';
+import { ProductAttribute } from '../erp/product-attributes/product-attribute.entity';
 
 @Injectable()
 export class SeedService implements OnApplicationBootstrap {
@@ -36,6 +37,8 @@ export class SeedService implements OnApplicationBootstrap {
     private readonly supplierRepo: Repository<Supplier>,
     @InjectRepository(StockItem)
     private readonly stockItemRepo: Repository<StockItem>,
+    @InjectRepository(ProductAttribute)
+    private readonly productAttributeRepo: Repository<ProductAttribute>,
   ) {}
 
   async onApplicationBootstrap() {
@@ -43,33 +46,35 @@ export class SeedService implements OnApplicationBootstrap {
   }
 
   async seed() {
+    await this.migrateLegacyData();
+
     // 1. Seed User
     const userCount = await this.userRepo.count();
     if (userCount === 0) {
-      const password = await bcrypt.hash('admin123', 10);
+      const password = await bcrypt.hash('Demo123!', 10);
       await this.userRepo.save(
         this.userRepo.create({
-          name: 'Administrador Infocell',
-          email: 'admin@infocell.com',
+          name: 'Alex Morgan',
+          email: 'alex.morgan@techassistpro.com',
           password,
           active: true,
         }),
       );
-      console.log('✅ Usuário administrador criado: admin@infocell.com / admin123');
+      console.log('✅ Demo user created: alex.morgan@techassistpro.com / Demo123!');
     }
 
     // 2. Seed Branch
-    let defaultBranch = await this.branchRepo.findOne({ where: { code: 'MATRIZ' } });
+    let defaultBranch = await this.branchRepo.findOne({ where: { code: 'HQ' } });
     if (!defaultBranch) {
       defaultBranch = await this.branchRepo.save(
         this.branchRepo.create({
-          name: 'Matriz - Centro',
-          code: 'MATRIZ',
+          name: 'Head Office - Downtown',
+          code: 'HQ',
           document: '12.345.678/0001-90',
           active: true,
         }),
       );
-      console.log('✅ Filial Matriz criada.');
+      console.log('✅ Head office branch created.');
     }
 
     // 3. Seed Stock & Locations
@@ -83,13 +88,13 @@ export class SeedService implements OnApplicationBootstrap {
       );
     }
 
-    const locCount = await this.locationRepo.count({ where: { branchId: defaultBranch.id } });
+    const locationCount = await this.locationRepo.count({ where: { branchId: defaultBranch.id } });
     let defaultLocation: StockLocation;
-    if (locCount === 0) {
+    if (locationCount === 0) {
       defaultLocation = await this.locationRepo.save(
         this.locationRepo.create({
           branchId: defaultBranch.id,
-          name: 'Estoque Central',
+          name: 'Central Warehouse',
           code: 'DEP-01',
           type: 'storage',
         }),
@@ -97,47 +102,47 @@ export class SeedService implements OnApplicationBootstrap {
       await this.locationRepo.save(
         this.locationRepo.create({
           branchId: defaultBranch.id,
-          name: 'Vitrine Loja',
+          name: 'Store Showcase',
           code: 'VIT-01',
           type: 'showcase',
         }),
       );
-      console.log('✅ Localizações de estoque criadas.');
+      console.log('✅ Stock locations created.');
     } else {
       defaultLocation = await this.locationRepo.findOne({ where: { branchId: defaultBranch.id } });
     }
 
     // 4. Seed Conditions
     const conditionCount = await this.conditionRepo.count();
-    let novoCond: ProductCondition;
+    let newCondition: ProductCondition;
     if (conditionCount === 0) {
-      novoCond = await this.conditionRepo.save(
-        this.conditionRepo.create({ name: 'Novo (Lacrado)', active: true }),
+      newCondition = await this.conditionRepo.save(
+        this.conditionRepo.create({ name: 'New (Sealed)', active: true }),
       );
       await this.conditionRepo.save(
-        this.conditionRepo.create({ name: 'Seminovo Excelente', active: true }),
+        this.conditionRepo.create({ name: 'Pre-owned - Excellent', active: true }),
       );
       await this.conditionRepo.save(
-        this.conditionRepo.create({ name: 'Seminovo Bom', active: true }),
+        this.conditionRepo.create({ name: 'Pre-owned - Good', active: true }),
       );
-      console.log('✅ Condições de produto criadas.');
+      console.log('✅ Product conditions created.');
     } else {
-      novoCond = await this.conditionRepo.findOne({ where: { name: 'Novo (Lacrado)' } });
+      newCondition = await this.conditionRepo.findOne({ where: { name: 'New (Sealed)' } });
     }
 
     // 5. Seed Categories
-    let catCelulares = await this.categoryRepo.findOne({ where: { name: 'Smartphones & Celulares' } });
-    if (!catCelulares) {
-      catCelulares = await this.categoryRepo.save(
-        this.categoryRepo.create({ name: 'Smartphones & Celulares' }),
+    let smartphonesCategory = await this.categoryRepo.findOne({ where: { name: 'Smartphones & Mobile Phones' } });
+    if (!smartphonesCategory) {
+      smartphonesCategory = await this.categoryRepo.save(
+        this.categoryRepo.create({ name: 'Smartphones & Mobile Phones' }),
       );
       await this.categoryRepo.save(
-        this.categoryRepo.create({ name: 'Acessórios & Proteção' }),
+        this.categoryRepo.create({ name: 'Accessories & Protection' }),
       );
       await this.categoryRepo.save(
-        this.categoryRepo.create({ name: 'Peças de Reposição' }),
+        this.categoryRepo.create({ name: 'Replacement Parts' }),
       );
-      console.log('✅ Categorias padrão criadas.');
+      console.log('✅ Default categories created.');
     }
 
     // 6. Seed Brands
@@ -155,7 +160,7 @@ export class SeedService implements OnApplicationBootstrap {
       await this.brandRepo.save(
         this.brandRepo.create({ name: 'Motorola', active: true }),
       );
-      console.log('✅ Marcas padrão criadas.');
+      console.log('✅ Default brands created.');
     }
 
     // 7. Seed Suppliers
@@ -163,26 +168,26 @@ export class SeedService implements OnApplicationBootstrap {
     if (supplierCount === 0) {
       await this.supplierRepo.save(
         this.supplierRepo.create({
-          name: 'Distribuidora Tech Mobile Brasil',
+          name: 'Tech Mobile Distribution Company',
           document: '98.765.432/0001-10',
           email: 'contato@techmobile.com.br',
           phone: '(11) 98765-4321',
         }),
       );
-      console.log('✅ Fornecedor padrão criado.');
+      console.log('✅ Default supplier created.');
     }
 
     // 8. Seed Sample Products
-    const prodCount = await this.productRepo.count();
-    if (prodCount === 0) {
+    const productCount = await this.productRepo.count();
+    if (productCount === 0) {
       const p1 = await this.productRepo.save(
         this.productRepo.create({
           sku: 'IPH-15P-128',
           barcode: '7891234567890',
-          name: 'iPhone 15 Pro 128GB Titânio Natural',
-          categoryId: catCelulares?.id || null,
+          name: 'iPhone 15 Pro 128GB Natural Titanium',
+          categoryId: smartphonesCategory?.id || null,
           brandId: brandApple?.id || null,
-          description: 'Smartphone Apple iPhone 15 Pro, tela 6.1, chip A17 Pro.',
+          description: 'Apple iPhone 15 Pro smartphone, 6.1-inch display, A17 Pro chip.',
           salePrice: 6899.0,
           costPrice: 5200.0,
           active: true,
@@ -193,10 +198,10 @@ export class SeedService implements OnApplicationBootstrap {
         this.productRepo.create({
           sku: 'CAB-USB-C20',
           barcode: '7899876543210',
-          name: 'Cabo USB-C para Lightning 1 Metro',
-          categoryId: catCelulares?.id || null,
+          name: '1-Meter USB-C to Lightning Cable',
+          categoryId: smartphonesCategory?.id || null,
           brandId: brandApple?.id || null,
-          description: 'Cabo original para carregamento rápido.',
+          description: 'Original cable for fast charging.',
           salePrice: 149.9,
           costPrice: 65.0,
           active: true,
@@ -223,7 +228,111 @@ export class SeedService implements OnApplicationBootstrap {
         );
       }
 
-      console.log('✅ Produtos demonstrativos e saldo inicial de estoque criados.');
+      console.log('✅ Sample products and opening stock balances created.');
+    }
+  }
+
+  private async migrateLegacyData() {
+    const legacyAttributeTypes: Record<string, string> = {
+      texto: 'text',
+      numero: 'number',
+      selecao_unica: 'single_select',
+      selecao_multipla: 'multiple_select',
+      booleano: 'boolean',
+    };
+    const attributes = await this.productAttributeRepo.find();
+    for (const attribute of attributes) {
+      if (legacyAttributeTypes[attribute.type]) {
+        attribute.type = legacyAttributeTypes[attribute.type];
+        await this.productAttributeRepo.save(attribute);
+      }
+    }
+
+    const legacyBranch = await this.branchRepo.findOne({ where: { code: 'MATRIZ' } });
+    if (legacyBranch) {
+      const existingHeadOffice = await this.branchRepo.findOne({ where: { code: 'HQ' } });
+      if (legacyBranch.name === 'Matriz - Centro') {
+        legacyBranch.name = 'Head Office - Downtown';
+      }
+      if (!existingHeadOffice || existingHeadOffice.id === legacyBranch.id) {
+        legacyBranch.code = 'HQ';
+      }
+      await this.branchRepo.save(legacyBranch);
+    }
+
+    const legacyLocations = await this.locationRepo.find();
+    const locationNames: Record<string, string> = {
+      'Estoque Central': 'Central Warehouse',
+      'Vitrine Loja': 'Store Showcase',
+    };
+    for (const location of legacyLocations) {
+      if (locationNames[location.name]) {
+        location.name = locationNames[location.name];
+        await this.locationRepo.save(location);
+      }
+    }
+
+    const legacyConditions = await this.conditionRepo.find();
+    const conditionNames: Record<string, string> = {
+      'Novo (Lacrado)': 'New (Sealed)',
+      'Seminovo Excelente': 'Pre-owned - Excellent',
+      'Seminovo Bom': 'Pre-owned - Good',
+    };
+    for (const condition of legacyConditions) {
+      if (conditionNames[condition.name]) {
+        condition.name = conditionNames[condition.name];
+        await this.conditionRepo.save(condition);
+      }
+    }
+
+    const legacyCategories = await this.categoryRepo.find();
+    const categoryNames: Record<string, string> = {
+      'Smartphones & Celulares': 'Smartphones & Mobile Phones',
+      'Acessórios & Proteção': 'Accessories & Protection',
+      'Peças de Reposição': 'Replacement Parts',
+    };
+    for (const category of legacyCategories) {
+      if (categoryNames[category.name]) {
+        category.name = categoryNames[category.name];
+        await this.categoryRepo.save(category);
+      }
+    }
+
+    const legacySupplier = await this.supplierRepo.findOne({
+      where: { name: 'Distribuidora Tech Mobile Brasil' },
+    });
+    if (legacySupplier) {
+      legacySupplier.name = 'Tech Mobile Distribution Company';
+      await this.supplierRepo.save(legacySupplier);
+    }
+
+    const legacyProducts = [
+      {
+        sku: 'IPH-15P-128',
+        oldName: 'iPhone 15 Pro 128GB Titânio Natural',
+        name: 'iPhone 15 Pro 128GB Natural Titanium',
+        oldDescription: 'Smartphone Apple iPhone 15 Pro, tela 6.1, chip A17 Pro.',
+        description: 'Apple iPhone 15 Pro smartphone, 6.1-inch display, A17 Pro chip.',
+      },
+      {
+        sku: 'CAB-USB-C20',
+        oldName: 'Cabo USB-C para Lightning 1 Metro',
+        name: '1-Meter USB-C to Lightning Cable',
+        oldDescription: 'Cabo original para carregamento rápido.',
+        description: 'Original cable for fast charging.',
+      },
+    ];
+    for (const legacyProduct of legacyProducts) {
+      const product = await this.productRepo.findOne({
+        where: { sku: legacyProduct.sku },
+      });
+      if (product?.name === legacyProduct.oldName) {
+        product.name = legacyProduct.name;
+        if (product.description === legacyProduct.oldDescription) {
+          product.description = legacyProduct.description;
+        }
+        await this.productRepo.save(product);
+      }
     }
   }
 }

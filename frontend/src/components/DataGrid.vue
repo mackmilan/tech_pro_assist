@@ -38,7 +38,7 @@ const emit = defineEmits<{
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                   <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
                 </svg>
-                <span>Carregando dados...</span>
+                <span>Loading data...</span>
               </div>
             </td>
           </tr>
@@ -48,7 +48,7 @@ const emit = defineEmits<{
                 <svg class="h-10 w-10 text-slate-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
                 </svg>
-                <span>{{ emptyMessage || 'Nenhum registro encontrado.' }}</span>
+                <span>{{ emptyMessage || 'No records found.' }}</span>
               </div>
             </td>
           </tr>
@@ -78,9 +78,9 @@ const emit = defineEmits<{
       class="flex items-center justify-between border-t border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-500"
     >
       <div>
-        Mostrando <span class="font-medium text-slate-700">{{ ((page || 1) - 1) * perPage + 1 }}</span> a
-        <span class="font-medium text-slate-700">{{ Math.min((page || 1) * perPage, total) }}</span> de
-        <span class="font-medium text-slate-700">{{ total }}</span> resultados
+        Showing <span class="font-medium text-slate-700">{{ ((page || 1) - 1) * perPage + 1 }}</span>–
+        <span class="font-medium text-slate-700">{{ Math.min((page || 1) * perPage, total) }}</span> of
+        <span class="font-medium text-slate-700">{{ total }}</span> results
       </div>
       <div class="flex items-center gap-1.5">
         <button
@@ -89,7 +89,7 @@ const emit = defineEmits<{
           class="rounded border border-slate-300 bg-white px-2.5 py-1 text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
           @click="emit('pageChange', (page || 1) - 1)"
         >
-          Anterior
+          Previous
         </button>
         <span class="px-2 font-medium text-slate-700">{{ page || 1 }} / {{ Math.ceil(total / perPage) }}</span>
         <button
@@ -98,7 +98,7 @@ const emit = defineEmits<{
           class="rounded border border-slate-300 bg-white px-2.5 py-1 text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
           @click="emit('pageChange', (page || 1) + 1)"
         >
-          Próxima
+          Next
         </button>
       </div>
     </div>

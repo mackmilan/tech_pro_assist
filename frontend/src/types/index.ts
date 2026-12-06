@@ -56,7 +56,7 @@ export interface ProductCondition {
 export interface ProductAttribute {
   id: string;
   name: string;
-  type: 'texto' | 'numero' | 'selecao_unica' | 'selecao_multipla' | 'booleano';
+  type: 'text' | 'number' | 'single_select' | 'multiple_select' | 'boolean';
   options?: string[] | null;
   required: boolean;
   differentiateStock: boolean;

@@ -21,9 +21,9 @@ const showDeleteDialog = ref(false);
 const categoryToDelete = ref<Category | null>(null);
 
 const columns = [
-  { key: 'name', label: 'Nome da Categoria' },
-  { key: 'parent', label: 'Categoria Pai' },
-  { key: 'actions', label: 'Ações', class: 'text-right' },
+  { key: 'name', label: 'Category Name' },
+  { key: 'parent', label: 'Parent Category' },
+  { key: 'actions', label: 'Actions', class: 'text-right' },
 ];
 
 async function loadCategories() {
@@ -32,7 +32,7 @@ async function loadCategories() {
     const res = await api.get('/categories', { params: { search: search.value || undefined } });
     categories.value = res.data.data || [];
   } catch (err) {
-    console.error('Erro ao carregar categorias:', err);
+    console.error('Failed to load categories:', err);
   } finally {
     loading.value = false;
   }
@@ -54,7 +54,7 @@ function openEditModal(category: Category) {
 
 async function saveCategory() {
   if (!form.value.name.trim()) {
-    modalError.value = 'Nome da categoria é obrigatório.';
+    modalError.value = 'Category name is required.';
     return;
   }
   saving.value = true;
@@ -74,7 +74,7 @@ async function saveCategory() {
     showModal.value = false;
     loadCategories();
   } catch (err: any) {
-    modalError.value = err.response?.data?.message || 'Erro ao salvar categoria.';
+    modalError.value = err.response?.data?.message || 'Failed to save category.';
   } finally {
     saving.value = false;
   }
@@ -93,7 +93,7 @@ async function executeDelete() {
     categoryToDelete.value = null;
     loadCategories();
   } catch (err) {
-    console.error('Erro ao excluir categoria:', err);
+    console.error('Failed to delete category:', err);
   }
 }
 
@@ -104,16 +104,16 @@ onMounted(loadCategories);
   <div class="space-y-6">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600">ERP · Cadastros</p>
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Categorias de Produtos</h1>
-        <p class="text-sm text-slate-500">Organize os produtos em hierarquias e grupos.</p>
+        <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600">ERP · Records</p>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Product Categories</h1>
+        <p class="text-sm text-slate-500">Organize products into hierarchies and groups.</p>
       </div>
       <button
         type="button"
         class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-2xs hover:bg-indigo-700 transition-colors"
         @click="openCreateModal"
       >
-        + Nova Categoria
+        + New Category
       </button>
     </div>
 
@@ -122,7 +122,7 @@ onMounted(loadCategories);
       <input
         v-model="search"
         type="text"
-        placeholder="Buscar categorias..."
+        placeholder="Search categories..."
         class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
         @input="loadCategories"
       />
@@ -133,7 +133,7 @@ onMounted(loadCategories);
       :columns="columns"
       :items="categories"
       :loading="loading"
-      empty-message="Nenhuma categoria cadastrada."
+      empty-message="No categories found."
     >
       <template #row="{ item }">
         <td class="px-4 py-3 font-semibold text-slate-900">{{ item.name }}</td>
@@ -141,7 +141,7 @@ onMounted(loadCategories);
           <span v-if="item.parent" class="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-700 font-medium">
             {{ item.parent.name }}
           </span>
-          <span v-else class="text-slate-400 text-xs">Principal (Raiz)</span>
+          <span v-else class="text-slate-400 text-xs">Root category</span>
         </td>
         <td class="px-4 py-3 text-right">
           <div class="inline-flex items-center gap-2">
@@ -150,7 +150,7 @@ onMounted(loadCategories);
               class="text-xs font-semibold text-indigo-600 hover:text-indigo-900"
               @click="openEditModal(item)"
             >
-              Editar
+              Edit
             </button>
             <span class="text-slate-300">|</span>
             <button
@@ -158,7 +158,7 @@ onMounted(loadCategories);
               class="text-xs font-semibold text-red-600 hover:text-red-900"
               @click="confirmDelete(item)"
             >
-              Excluir
+              Delete
             </button>
           </div>
         </td>
@@ -168,28 +168,28 @@ onMounted(loadCategories);
     <!-- Modal Form -->
     <Modal
       :show="showModal"
-      :title="editingCategory ? 'Editar Categoria' : 'Nova Categoria'"
+      :title="editingCategory ? 'Edit Category' : 'New Category'"
       max-width="md"
       @close="showModal = false"
     >
       <div class="space-y-4">
         <div v-if="modalError" class="rounded-lg bg-red-50 p-3 text-sm text-red-700">{{ modalError }}</div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700">Nome da Categoria *</label>
+          <label class="block text-xs font-semibold text-slate-700">Category Name *</label>
           <input
             v-model="form.name"
             type="text"
             required
-            placeholder="Ex: Carregadores e Cabos"
+            placeholder="e.g. Chargers and Cables"
             class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
           />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Categoria Superior (Opcional)</label>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Parent Category (Optional)</label>
           <SearchableCombobox
             v-model="form.parentId"
-            :options="[{ value: '', label: 'Nenhuma (Categoria Principal)' }, ...categories.filter(c => c.id !== editingCategory?.id).map(c => ({ value: c.id, label: c.name }))]"
-            placeholder="Selecione categoria pai..."
+            :options="[{ value: '', label: 'None (Root Category)' }, ...categories.filter(c => c.id !== editingCategory?.id).map(c => ({ value: c.id, label: c.name }))]"
+            placeholder="Select a parent category..."
           />
         </div>
       </div>
@@ -199,7 +199,7 @@ onMounted(loadCategories);
           class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
           @click="showModal = false"
         >
-          Cancelar
+          Cancel
         </button>
         <button
           type="button"
@@ -207,7 +207,7 @@ onMounted(loadCategories);
           class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
           @click="saveCategory"
         >
-          {{ saving ? 'Salvando...' : 'Salvar' }}
+          {{ saving ? 'Saving...' : 'Save' }}
         </button>
       </template>
     </Modal>
@@ -215,9 +215,9 @@ onMounted(loadCategories);
     <!-- Confirmation Dialog -->
     <ConfirmationDialog
       :show="showDeleteDialog"
-      title="Excluir Categoria"
-      :message="`Tem certeza que deseja excluir a categoria '${categoryToDelete?.name}'?`"
-      confirm-label="Sim, Excluir"
+      title="Delete Category"
+      :message="`Are you sure you want to delete the category '${categoryToDelete?.name}'?`"
+      confirm-label="Yes, Delete"
       danger
       @confirm="executeDelete"
       @cancel="showDeleteDialog = false"

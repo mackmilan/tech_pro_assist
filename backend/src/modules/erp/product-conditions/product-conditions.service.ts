@@ -25,7 +25,7 @@ export class ProductConditionsService {
 
   async findOne(id: string) {
     const condition = await this.conditionRepository.findOne({ where: { id } });
-    if (!condition) throw new NotFoundException('Condição não encontrada.');
+    if (!condition) throw new NotFoundException('Condition not found.');
     return condition;
   }
 

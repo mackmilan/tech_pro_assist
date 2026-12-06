@@ -40,7 +40,7 @@ export class CategoriesService {
       relations: ['parent', 'children'],
     });
     if (!category) {
-      throw new NotFoundException('Categoria não encontrada.');
+      throw new NotFoundException('Category not found.');
     }
     return category;
   }

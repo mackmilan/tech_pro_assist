@@ -40,7 +40,7 @@ export class ProductAttributesService {
       where: { id },
       relations: ['categories'],
     });
-    if (!attr) throw new NotFoundException('Atributo não encontrado.');
+    if (!attr) throw new NotFoundException('Attribute not found.');
     return attr;
   }
 

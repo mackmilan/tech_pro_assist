@@ -18,8 +18,8 @@ export class ProductAttribute {
   @Column({ type: 'varchar', length: 255 })
   name: string;
 
-  @Column({ type: 'varchar', length: 30, default: 'texto' })
-  type: string; // 'texto' | 'numero' | 'selecao_unica' | 'selecao_multipla' | 'booleano'
+  @Column({ type: 'varchar', length: 30, default: 'text' })
+  type: string; // 'text' | 'number' | 'single_select' | 'multiple_select' | 'boolean'
 
   @Column({ type: 'simple-json', nullable: true })
   options?: string[] | null;

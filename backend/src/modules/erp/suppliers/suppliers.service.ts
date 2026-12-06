@@ -25,7 +25,7 @@ export class SuppliersService {
 
   async findOne(id: string) {
     const supplier = await this.supplierRepository.findOne({ where: { id } });
-    if (!supplier) throw new NotFoundException('Fornecedor não encontrado.');
+    if (!supplier) throw new NotFoundException('Supplier not found.');
     return supplier;
   }
 

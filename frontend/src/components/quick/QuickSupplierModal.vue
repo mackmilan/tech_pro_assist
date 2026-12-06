@@ -24,7 +24,7 @@ const error = ref('');
 
 async function save() {
   if (!form.value.name.trim()) {
-    error.value = 'Nome do fornecedor é obrigatório.';
+    error.value = 'Supplier name is required.';
     return;
   }
   loading.value = true;
@@ -35,7 +35,7 @@ async function save() {
     form.value = { name: '', document: '', email: '', phone: '' };
     emit('close');
   } catch (err: any) {
-    error.value = err.response?.data?.message || 'Erro ao criar fornecedor.';
+    error.value = err.response?.data?.message || 'Failed to create supplier.';
   } finally {
     loading.value = false;
   }
@@ -43,20 +43,20 @@ async function save() {
 </script>
 
 <template>
-  <Modal :show="show" title="Criar Novo Fornecedor" max-width="md" @close="emit('close')">
+  <Modal :show="show" title="Create New Supplier" max-width="md" @close="emit('close')">
     <div class="space-y-4">
       <div v-if="error" class="rounded-lg bg-red-50 p-3 text-sm text-red-700">{{ error }}</div>
       <div>
-        <label class="block text-sm font-medium text-slate-700">Nome / Razão Social *</label>
+        <label class="block text-sm font-medium text-slate-700">Name / Legal Business Name *</label>
         <input
           v-model="form.name"
           type="text"
-          placeholder="Ex: Prime Distribuidora"
+          placeholder="e.g. Prime Distribution"
           class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
         />
       </div>
       <div>
-        <label class="block text-sm font-medium text-slate-700">CNPJ / CPF</label>
+        <label class="block text-sm font-medium text-slate-700">Tax ID (CNPJ / CPF)</label>
         <input
           v-model="form.document"
           type="text"
@@ -66,16 +66,16 @@ async function save() {
       </div>
       <div class="grid grid-cols-2 gap-3">
         <div>
-          <label class="block text-sm font-medium text-slate-700">E-mail</label>
+          <label class="block text-sm font-medium text-slate-700">Email</label>
           <input
             v-model="form.email"
             type="email"
-            placeholder="vendas@fornecedor.com"
+            placeholder="sales@supplier.com"
             class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
           />
         </div>
         <div>
-          <label class="block text-sm font-medium text-slate-700">Telefone</label>
+          <label class="block text-sm font-medium text-slate-700">Phone</label>
           <input
             v-model="form.phone"
             type="text"
@@ -91,7 +91,7 @@ async function save() {
         class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
         @click="emit('close')"
       >
-        Cancelar
+        Cancel
       </button>
       <button
         type="button"
@@ -99,7 +99,7 @@ async function save() {
         class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
         @click="save"
       >
-        {{ loading ? 'Salvando...' : 'Salvar Fornecedor' }}
+        {{ loading ? 'Saving...' : 'Save Supplier' }}
       </button>
     </template>
   </Modal>

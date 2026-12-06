@@ -16,7 +16,7 @@ const showModal = ref(false);
 const editingAttr = ref<ProductAttribute | null>(null);
 const form = ref({
   name: '',
-  type: 'texto',
+  type: 'text',
   optionsText: '',
   required: false,
   differentiate_stock: false,
@@ -30,13 +30,34 @@ const saving = ref(false);
 const showDeleteDialog = ref(false);
 const attrToDelete = ref<ProductAttribute | null>(null);
 
+const attributeTypeLabels: Record<string, string> = {
+  text: 'Free text',
+  number: 'Number',
+  single_select: 'Single select',
+  multiple_select: 'Multiple select',
+  boolean: 'Yes / no',
+  texto: 'Free text',
+  numero: 'Number',
+  selecao_unica: 'Single select',
+  selecao_multipla: 'Multiple select',
+  booleano: 'Yes / no',
+};
+
+const legacyAttributeTypes: Record<string, ProductAttribute['type']> = {
+  texto: 'text',
+  numero: 'number',
+  selecao_unica: 'single_select',
+  selecao_multipla: 'multiple_select',
+  booleano: 'boolean',
+};
+
 const columns = [
-  { key: 'name', label: 'Nome do Atributo' },
-  { key: 'type', label: 'Tipo de Dado' },
-  { key: 'differentiateStock', label: 'Diferencia Estoque?' },
-  { key: 'perUnit', label: 'Rastreio Unitário (IMEI)?' },
+  { key: 'name', label: 'Attribute Name' },
+  { key: 'type', label: 'Data Type' },
+  { key: 'differentiateStock', label: 'Tracks Variants?' },
+  { key: 'perUnit', label: 'Per-unit Tracking (IMEI)?' },
   { key: 'active', label: 'Status' },
-  { key: 'actions', label: 'Ações', class: 'text-right' },
+  { key: 'actions', label: 'Actions', class: 'text-right' },
 ];
 
 async function loadData() {
@@ -49,7 +70,7 @@ async function loadData() {
     attributes.value = attrRes.data.data || [];
     categories.value = catRes.data.data || [];
   } catch (err) {
-    console.error('Erro ao carregar atributos:', err);
+    console.error('Failed to load attributes:', err);
   } finally {
     loading.value = false;
   }
@@ -59,7 +80,7 @@ function openCreateModal() {
   editingAttr.value = null;
   form.value = {
     name: '',
-    type: 'texto',
+    type: 'text',
     optionsText: '',
     required: false,
     differentiate_stock: false,
@@ -75,7 +96,7 @@ function openEditModal(attr: ProductAttribute) {
   editingAttr.value = attr;
   form.value = {
     name: attr.name,
-    type: attr.type,
+    type: legacyAttributeTypes[attr.type] || attr.type,
     optionsText: (attr.options || []).join(', '),
     required: attr.required,
     differentiate_stock: attr.differentiateStock,
@@ -89,7 +110,7 @@ function openEditModal(attr: ProductAttribute) {
 
 async function saveAttribute() {
   if (!form.value.name.trim()) {
-    modalError.value = 'Nome do atributo é obrigatório.';
+    modalError.value = 'Attribute name is required.';
     return;
   }
   saving.value = true;
@@ -119,7 +140,7 @@ async function saveAttribute() {
     showModal.value = false;
     loadData();
   } catch (err: any) {
-    modalError.value = err.response?.data?.message || 'Erro ao salvar atributo.';
+    modalError.value = err.response?.data?.message || 'Failed to save attribute.';
   } finally {
     saving.value = false;
   }
@@ -138,7 +159,7 @@ async function executeDelete() {
     attrToDelete.value = null;
     loadData();
   } catch (err) {
-    console.error('Erro ao excluir atributo:', err);
+    console.error('Failed to delete attribute:', err);
   }
 }
 
@@ -149,16 +170,16 @@ onMounted(loadData);
   <div class="space-y-6">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600">ERP · Cadastros</p>
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Atributos Dinâmicos e IMEI</h1>
-        <p class="text-sm text-slate-500">Defina atributos personalizados como IMEI, cor, capacidade e especificações.</p>
+        <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600">ERP · Records</p>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Custom Attributes and IMEI</h1>
+        <p class="text-sm text-slate-500">Define custom attributes such as IMEI, color, capacity, and specifications.</p>
       </div>
       <button
         type="button"
         class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-2xs hover:bg-indigo-700 transition-colors"
         @click="openCreateModal"
       >
-        + Novo Atributo
+        + New Attribute
       </button>
     </div>
 
@@ -166,7 +187,7 @@ onMounted(loadData);
       <input
         v-model="search"
         type="text"
-        placeholder="Buscar atributos..."
+        placeholder="Search attributes..."
         class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
         @input="loadData"
       />
@@ -176,20 +197,20 @@ onMounted(loadData);
       :columns="columns"
       :items="attributes"
       :loading="loading"
-      empty-message="Nenhum atributo cadastrado."
+      empty-message="No attributes found."
     >
       <template #row="{ item }">
         <td class="px-4 py-3 font-semibold text-slate-900">
           {{ item.name }}
-          <div v-if="item.required" class="text-[11px] text-amber-600 font-normal">Preenchimento obrigatório</div>
+          <div v-if="item.required" class="text-[11px] text-amber-600 font-normal">Required</div>
         </td>
-        <td class="px-4 py-3 text-slate-600 capitalize font-mono text-xs">{{ item.type.replace('_', ' ') }}</td>
+        <td class="px-4 py-3 text-slate-600 capitalize font-mono text-xs">{{ attributeTypeLabels[item.type] || item.type.replace('_', ' ') }}</td>
         <td class="px-4 py-3">
           <span
             class="inline-flex rounded-full px-2 py-0.5 text-xs font-semibold"
             :class="item.differentiateStock ? 'bg-indigo-50 text-indigo-700' : 'bg-slate-100 text-slate-600'"
           >
-            {{ item.differentiateStock ? 'Sim (Variação)' : 'Não' }}
+            {{ item.differentiateStock ? 'Yes (variant)' : 'No' }}
           </span>
         </td>
         <td class="px-4 py-3">
@@ -197,7 +218,7 @@ onMounted(loadData);
             class="inline-flex rounded-full px-2 py-0.5 text-xs font-semibold"
             :class="item.perUnit ? 'bg-purple-50 text-purple-700' : 'bg-slate-100 text-slate-600'"
           >
-            {{ item.perUnit ? 'Sim (Serial/IMEI)' : 'Geral' }}
+            {{ item.perUnit ? 'Yes (serial/IMEI)' : 'General' }}
           </span>
         </td>
         <td class="px-4 py-3">
@@ -205,7 +226,7 @@ onMounted(loadData);
             class="inline-flex rounded-full px-2 py-0.5 text-xs font-semibold"
             :class="item.active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'"
           >
-            {{ item.active ? 'Ativo' : 'Inativo' }}
+            {{ item.active ? 'Active' : 'Inactive' }}
           </span>
         </td>
         <td class="px-4 py-3 text-right">
@@ -215,7 +236,7 @@ onMounted(loadData);
               class="text-xs font-semibold text-indigo-600 hover:text-indigo-900"
               @click="openEditModal(item)"
             >
-              Editar
+              Edit
             </button>
             <span class="text-slate-300">|</span>
             <button
@@ -223,7 +244,7 @@ onMounted(loadData);
               class="text-xs font-semibold text-red-600 hover:text-red-900"
               @click="confirmDelete(item)"
             >
-              Excluir
+              Delete
             </button>
           </div>
         </td>
@@ -232,44 +253,44 @@ onMounted(loadData);
 
     <Modal
       :show="showModal"
-      :title="editingAttr ? 'Editar Atributo' : 'Novo Atributo'"
+      :title="editingAttr ? 'Edit Attribute' : 'New Attribute'"
       max-width="lg"
       @close="showModal = false"
     >
       <div class="space-y-4">
         <div v-if="modalError" class="rounded-lg bg-red-50 p-3 text-sm text-red-700">{{ modalError }}</div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700">Nome do Atributo *</label>
+          <label class="block text-xs font-semibold text-slate-700">Attribute Name *</label>
           <input
             v-model="form.name"
             type="text"
             required
-            placeholder="Ex: IMEI 1 ou Capacidade de Memória"
+            placeholder="e.g. IMEI 1 or Memory Capacity"
             class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
           />
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-700">Tipo de Dado</label>
+            <label class="block text-xs font-semibold text-slate-700">Data Type</label>
             <select
               v-model="form.type"
               class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             >
-              <option value="texto">Texto Livre</option>
-              <option value="numero">Número</option>
-              <option value="selecao_unica">Seleção Única (Dropdown)</option>
-              <option value="selecao_multipla">Múltipla Escolha</option>
-              <option value="booleano">Sim / Não (Booleano)</option>
+              <option value="text">Free Text</option>
+              <option value="number">Number</option>
+              <option value="single_select">Single Select (Dropdown)</option>
+              <option value="multiple_select">Multiple Select</option>
+              <option value="boolean">Yes / No (Boolean)</option>
             </select>
           </div>
 
-          <div v-if="form.type === 'selecao_unica' || form.type === 'selecao_multipla'">
-            <label class="block text-xs font-semibold text-slate-700">Opções (separadas por vírgula)</label>
+          <div v-if="form.type === 'single_select' || form.type === 'multiple_select'">
+            <label class="block text-xs font-semibold text-slate-700">Options (comma-separated)</label>
             <input
               v-model="form.optionsText"
               type="text"
-              placeholder="Ex: 64GB, 128GB, 256GB"
+              placeholder="e.g. 64GB, 128GB, 256GB"
               class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             />
           </div>
@@ -278,19 +299,19 @@ onMounted(loadData);
         <div class="space-y-2 pt-2 border-t border-slate-100">
           <label class="flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer">
             <input v-model="form.per_unit" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-            <span>Rastreamento unitário individual (ex: IMEI, número de série por aparelho físico)</span>
+            <span>Track each individual unit (e.g. IMEI or device serial number)</span>
           </label>
           <label class="flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer">
             <input v-model="form.differentiate_stock" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-            <span>Diferencia estoque / gera variação de saldo (ex: Cor, Voltagem)</span>
+            <span>Track inventory variants (e.g. color, voltage)</span>
           </label>
           <label class="flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer">
             <input v-model="form.required" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-            <span>Obrigatório no cadastro ou entrada</span>
+            <span>Required when creating or receiving stock</span>
           </label>
           <label class="flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer">
             <input v-model="form.active" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-            <span>Atributo Ativo</span>
+            <span>Active Attribute</span>
           </label>
         </div>
       </div>
@@ -300,7 +321,7 @@ onMounted(loadData);
           class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
           @click="showModal = false"
         >
-          Cancelar
+          Cancel
         </button>
         <button
           type="button"
@@ -308,16 +329,16 @@ onMounted(loadData);
           class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
           @click="saveAttribute"
         >
-          {{ saving ? 'Salvando...' : 'Salvar Atributo' }}
+          {{ saving ? 'Saving...' : 'Save Attribute' }}
         </button>
       </template>
     </Modal>
 
     <ConfirmationDialog
       :show="showDeleteDialog"
-      title="Excluir Atributo"
-      :message="`Tem certeza que deseja excluir o atributo '${attrToDelete?.name}'?`"
-      confirm-label="Sim, Excluir"
+      title="Delete Attribute"
+      :message="`Are you sure you want to delete attribute '${attrToDelete?.name}'?`"
+      confirm-label="Yes, Delete"
       danger
       @confirm="executeDelete"
       @cancel="showDeleteDialog = false"

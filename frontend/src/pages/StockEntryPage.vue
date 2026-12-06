@@ -24,7 +24,7 @@ const form = ref({
   quantity: 1,
   unitCost: 0,
   conditionId: null as string | null,
-  source: 'aparelho',
+  source: 'device',
   reference: '',
   notes: '',
   imeis: [''],
@@ -65,7 +65,7 @@ async function loadData() {
       form.value.conditionId = conditions.value[0].id;
     }
   } catch (err: any) {
-    error.value = err.response?.data?.message || 'Erro ao carregar dados.';
+    error.value = err.response?.data?.message || 'Failed to load data.';
   } finally {
     loading.value = false;
   }
@@ -73,15 +73,15 @@ async function loadData() {
 
 async function handleSubmit() {
   if (!form.value.productId) {
-    error.value = 'Selecione o produto.';
+    error.value = 'Select a product.';
     return;
   }
   if (!form.value.locationId) {
-    error.value = 'Selecione a localização de estoque.';
+    error.value = 'Select a stock location.';
     return;
   }
   if (!authStore.activeBranch?.id) {
-    error.value = 'Nenhuma filial ativa selecionada.';
+    error.value = 'No active branch selected.';
     return;
   }
 
@@ -113,9 +113,9 @@ async function handleSubmit() {
 
   try {
     await api.post('/stock-movements', payload);
-    router.push('/erp/estoque');
+    router.push('/erp/stock');
   } catch (err: any) {
-    error.value = err.response?.data?.message || 'Erro ao realizar movimentação.';
+    error.value = err.response?.data?.message || 'Failed to record stock movement.';
   } finally {
     saving.value = false;
   }
@@ -132,12 +132,12 @@ onMounted(loadData);
 <template>
   <div class="max-w-3xl space-y-6">
     <div>
-      <RouterLink to="/erp/estoque" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">
-        ← Voltar ao Estoque
+      <RouterLink to="/erp/stock" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">
+        ← Back to Stock
       </RouterLink>
-      <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900">Novo Lançamento de Estoque</h1>
+      <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900">New Stock Entry</h1>
       <p class="text-sm text-slate-500">
-        Entrada avulsa (ex: compra de aparelho seminovo de cliente), ajuste de saldo ou saída manual.
+        Record a manual stock receipt (e.g. a pre-owned device purchase), stock adjustment, or manual issue.
       </p>
     </div>
 
@@ -148,71 +148,71 @@ onMounted(loadData);
     <form class="rounded-xl border border-slate-200 bg-white p-6 shadow-2xs space-y-5" @submit.prevent="handleSubmit">
       <div class="grid gap-4 sm:grid-cols-2">
         <div>
-          <label class="block text-xs font-semibold text-slate-700">Tipo de Movimentação *</label>
+          <label class="block text-xs font-semibold text-slate-700">Movement Type *</label>
           <select
             v-model="form.type"
             class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 font-semibold"
           >
-            <option value="in">Entrada no Estoque</option>
-            <option value="out">Saída / Baixa do Estoque</option>
-            <option value="adjustment">Ajuste de Balanço / Inventário</option>
+            <option value="in">Stock In</option>
+            <option value="out">Stock Out</option>
+            <option value="adjustment">Balance / Inventory Adjustment</option>
           </select>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-700">Origem do Material</label>
+          <label class="block text-xs font-semibold text-slate-700">Item Source</label>
           <select
             v-model="form.source"
             class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
           >
-            <option value="aparelho">Compra de Balcão (Aparelho de Cliente)</option>
-            <option value="fornecedor">Compra / Fornecedor</option>
-            <option value="avulso">Ajuste Avulso / Desconhecido</option>
+            <option value="device">Walk-in Purchase (Customer Device)</option>
+            <option value="supplier">Purchase / Supplier</option>
+            <option value="miscellaneous">Manual Adjustment / Unknown</option>
           </select>
         </div>
       </div>
 
       <div>
-        <label class="block text-xs font-semibold text-slate-700 mb-1">Produto *</label>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Product *</label>
         <SearchableCombobox
           v-model="form.productId"
           :options="products.map(p => ({ value: p.id, label: `${p.name} (${p.sku})` }))"
-          placeholder="Selecione o produto..."
+          placeholder="Select a product..."
         />
       </div>
 
       <div class="grid gap-4 sm:grid-cols-2">
         <div>
           <div class="flex items-center justify-between mb-1">
-            <label class="block text-xs font-semibold text-slate-700">Localização de Estoque *</label>
+            <label class="block text-xs font-semibold text-slate-700">Stock Location *</label>
             <button
               type="button"
               class="text-xs font-semibold text-indigo-600 hover:text-indigo-800"
               @click="showQuickLocation = true"
             >
-              + Nova
+              + New
             </button>
           </div>
           <SearchableCombobox
             v-model="form.locationId"
             :options="locations.map(l => ({ value: l.id, label: `${l.name} (${l.code})` }))"
-            placeholder="Selecione a localização..."
+            placeholder="Select a location..."
           />
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Condição Física</label>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Physical Condition</label>
           <SearchableCombobox
             v-model="form.conditionId"
             :options="conditions.map(c => ({ value: c.id, label: c.name }))"
-            placeholder="Selecione a condição..."
+            placeholder="Select a condition..."
           />
         </div>
       </div>
 
       <div class="grid gap-4 sm:grid-cols-2">
         <div>
-          <label class="block text-xs font-semibold text-slate-700">Quantidade *</label>
+          <label class="block text-xs font-semibold text-slate-700">Quantity *</label>
           <input
             v-model.number="form.quantity"
             type="number"
@@ -223,7 +223,7 @@ onMounted(loadData);
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-700">Custo Unitário Pago (R$)</label>
+          <label class="block text-xs font-semibold text-slate-700">Unit Cost Paid (BRL)</label>
           <input
             v-model.number="form.unitCost"
             type="number"
@@ -237,14 +237,14 @@ onMounted(loadData);
       <!-- IMEI inputs -->
       <div v-if="form.type === 'in'" class="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-2">
         <label class="block text-xs font-bold text-slate-800">
-          Identificação por IMEI / Serial dos Aparelhos (Opcional)
+          Device IMEI / Serial Identification (Optional)
         </label>
         <div class="grid gap-2 sm:grid-cols-2">
           <div v-for="(_, idx) in form.imeis" :key="idx">
             <input
               v-model="form.imeis[idx]"
               type="text"
-              :placeholder="`IMEI ou Serial #${idx + 1}`"
+              :placeholder="`IMEI or Serial #${idx + 1}`"
               class="block w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-mono focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             />
           </div>
@@ -253,21 +253,21 @@ onMounted(loadData);
 
       <div class="grid gap-4 sm:grid-cols-2">
         <div>
-          <label class="block text-xs font-semibold text-slate-700">Documento / Referência</label>
+          <label class="block text-xs font-semibold text-slate-700">Document / Reference</label>
           <input
             v-model="form.reference"
             type="text"
-            placeholder="Ex: CPF do cliente ou NF 1234"
+            placeholder="e.g. Customer tax ID or invoice 1234"
             class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
           />
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-700">Observações / Motivo</label>
+          <label class="block text-xs font-semibold text-slate-700">Notes / Reason</label>
           <input
             v-model="form.notes"
             type="text"
-            placeholder="Ex: Compra de aparelho usado no balcão"
+            placeholder="e.g. Purchase of a used device from a walk-in customer"
             class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
           />
         </div>
@@ -275,17 +275,17 @@ onMounted(loadData);
 
       <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
         <RouterLink
-          to="/erp/estoque"
+          to="/erp/stock"
           class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
         >
-          Cancelar
+          Cancel
         </RouterLink>
         <button
           type="submit"
           :disabled="saving"
           class="rounded-lg bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white shadow-2xs hover:bg-indigo-700 disabled:opacity-50"
         >
-          {{ saving ? 'Gravando...' : 'Gravar Movimentação' }}
+          {{ saving ? 'Saving...' : 'Save Movement' }}
         </button>
       </div>
     </form>

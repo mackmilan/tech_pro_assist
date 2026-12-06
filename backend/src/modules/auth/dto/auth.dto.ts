@@ -1,23 +1,23 @@
 import { IsEmail, IsNotEmpty, IsString, MinLength } from 'class-validator';
 
 export class LoginDto {
-  @IsEmail({}, { message: 'Informe um e-mail válido' })
+  @IsEmail({}, { message: 'Enter a valid email address' })
   email: string;
 
-  @IsNotEmpty({ message: 'Informe a senha' })
+  @IsNotEmpty({ message: 'Enter a password' })
   @IsString()
   password: string;
 }
 
 export class RegisterDto {
-  @IsNotEmpty({ message: 'Informe o nome' })
+  @IsNotEmpty({ message: 'Enter a name' })
   @IsString()
   name: string;
 
-  @IsEmail({}, { message: 'Informe um e-mail válido' })
+  @IsEmail({}, { message: 'Enter a valid email address' })
   email: string;
 
-  @IsNotEmpty({ message: 'Informe a senha' })
-  @MinLength(6, { message: 'A senha deve conter no mínimo 6 caracteres' })
+  @IsNotEmpty({ message: 'Enter a password' })
+  @MinLength(6, { message: 'Password must be at least 6 characters long' })
   password: string;
 }

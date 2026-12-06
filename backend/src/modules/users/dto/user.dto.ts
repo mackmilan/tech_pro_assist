@@ -1,16 +1,16 @@
 import { IsEmail, IsNotEmpty, IsOptional, IsString, MinLength, IsBoolean } from 'class-validator';
 
 export class CreateUserDto {
-  @IsNotEmpty({ message: 'Nome é obrigatório' })
+  @IsNotEmpty({ message: 'Name is required' })
   @IsString()
   name: string;
 
-  @IsNotEmpty({ message: 'E-mail é obrigatório' })
-  @IsEmail({}, { message: 'Informe um e-mail válido' })
+  @IsNotEmpty({ message: 'Email is required' })
+  @IsEmail({}, { message: 'Enter a valid email address' })
   email: string;
 
-  @IsNotEmpty({ message: 'Senha é obrigatória' })
-  @MinLength(6, { message: 'A senha deve conter no mínimo 6 caracteres' })
+  @IsNotEmpty({ message: 'Password is required' })
+  @MinLength(6, { message: 'Password must be at least 6 characters long' })
   password: string;
 
   @IsOptional()
@@ -24,7 +24,7 @@ export class UpdateUserDto {
   name?: string;
 
   @IsOptional()
-  @IsEmail({}, { message: 'Informe um e-mail válido' })
+  @IsEmail({}, { message: 'Enter a valid email address' })
   email?: string;
 
   @IsOptional()

@@ -69,7 +69,7 @@ async function loadData() {
       }));
     }
   } catch (err: any) {
-    error.value = err.response?.data?.message || 'Erro ao carregar dados do pedido.';
+    error.value = err.response?.data?.message || 'Failed to load purchase order data.';
   } finally {
     loading.value = false;
   }
@@ -77,7 +77,7 @@ async function loadData() {
 
 async function handleReceive() {
   if (!selectedLocationId.value) {
-    error.value = 'Selecione a localização de estoque para armazenar os itens.';
+    error.value = 'Select a stock location for these items.';
     return;
   }
 
@@ -106,9 +106,9 @@ async function handleReceive() {
 
   try {
     await api.post(`/purchase-orders/${orderId.value}/receive`, payload);
-    router.push('/erp/compras');
+    router.push('/erp/purchase-orders');
   } catch (err: any) {
-    error.value = err.response?.data?.message || 'Erro ao processar recebimento no estoque.';
+    error.value = err.response?.data?.message || 'Failed to receive stock.';
   } finally {
     receiving.value = false;
   }
@@ -125,12 +125,12 @@ onMounted(loadData);
 <template>
   <div class="max-w-4xl space-y-6">
     <div>
-      <RouterLink to="/erp/compras" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">
-        ← Voltar às Compras
+      <RouterLink to="/erp/purchase-orders" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">
+        ← Back to Purchase Orders
       </RouterLink>
-      <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900">Recebimento de Mercadorias</h1>
+      <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900">Goods Receipt</h1>
       <p class="text-sm text-slate-500">
-        Conferência física, bipagem de IMEI e entrada oficial no estoque da filial
+        Physical verification, IMEI scanning, and official receipt into branch inventory at
         <strong class="text-slate-800">{{ order?.branch?.name }}</strong>.
       </p>
     </div>
@@ -143,47 +143,47 @@ onMounted(loadData);
       <!-- Order Summary Card -->
       <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs flex flex-wrap items-center justify-between gap-4">
         <div>
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Pedido de Compra</span>
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Purchase Order</span>
           <p class="font-mono text-lg font-bold text-slate-900">{{ order.number }}</p>
         </div>
         <div>
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Fornecedor</span>
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Supplier</span>
           <p class="text-sm font-semibold text-slate-800">{{ order.supplier?.name }}</p>
         </div>
         <div>
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Data do Pedido</span>
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Order Date</span>
           <p class="text-sm font-semibold text-slate-800">{{ order.orderDate }}</p>
         </div>
       </div>
 
       <!-- General destination config -->
       <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-2xs space-y-4">
-        <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">Destino do Estoque</h2>
+        <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">Stock Destination</h2>
         <div class="grid gap-4 sm:grid-cols-2">
           <div>
             <div class="flex items-center justify-between mb-1">
-              <label class="block text-xs font-semibold text-slate-700">Localização de Armazenamento *</label>
+              <label class="block text-xs font-semibold text-slate-700">Storage Location *</label>
               <button
                 type="button"
                 class="text-xs font-semibold text-indigo-600 hover:text-indigo-800"
                 @click="showQuickLocation = true"
               >
-                + Nova
+                + New
               </button>
             </div>
             <SearchableCombobox
               v-model="selectedLocationId"
               :options="locations.map(l => ({ value: l.id, label: `${l.name} (${l.code})` }))"
-              placeholder="Selecione onde guardar os produtos..."
+              placeholder="Select a stock location..."
             />
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Condição Física Padrão</label>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Default Condition</label>
             <SearchableCombobox
               v-model="selectedConditionId"
               :options="conditions.map(c => ({ value: c.id, label: c.name }))"
-              placeholder="Selecione a condição..."
+              placeholder="Select a condition..."
             />
           </div>
         </div>
@@ -191,7 +191,7 @@ onMounted(loadData);
 
       <!-- Items Receiving & IMEI input -->
       <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-2xs space-y-4">
-        <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">Itens para Entrada</h2>
+        <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">Items to Receive</h2>
 
         <div v-for="(item, idx) in itemReceives" :key="idx" class="rounded-lg border border-slate-200 p-4 bg-slate-50 space-y-3">
           <div class="flex items-center justify-between">
@@ -201,7 +201,7 @@ onMounted(loadData);
             </div>
             <div class="text-right">
               <span class="rounded-full bg-indigo-100 px-3 py-1 text-xs font-bold text-indigo-800">
-                Qtd a Receber: {{ item.quantity }} un
+                Qty to Receive: {{ item.quantity }} units
               </span>
             </div>
           </div>
@@ -209,14 +209,14 @@ onMounted(loadData);
           <!-- Serial / IMEI inputs (if desired for unit tracking) -->
           <div class="pt-2 border-t border-slate-200/60">
             <label class="block text-xs font-semibold text-slate-700 mb-1.5">
-              Bipagem de IMEIs / Séries das Unidades (Opcional)
+              Scan Unit IMEIs / Serial Numbers (Optional)
             </label>
             <div class="grid gap-2 sm:grid-cols-2">
               <div v-for="(_, uIdx) in item.imeis" :key="uIdx">
                 <input
                   v-model="item.imeis[uIdx]"
                   type="text"
-                  :placeholder="`IMEI ou Serial da Unidade #${uIdx + 1}`"
+                  :placeholder="`Unit IMEI or Serial #${uIdx + 1}`"
                   class="block w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-mono focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 />
               </div>
@@ -228,10 +228,10 @@ onMounted(loadData);
       <!-- Action buttons -->
       <div class="flex items-center justify-end gap-3">
         <RouterLink
-          to="/erp/compras"
+          to="/erp/purchase-orders"
           class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
         >
-          Voltar
+          Back
         </RouterLink>
         <button
           type="button"
@@ -239,7 +239,7 @@ onMounted(loadData);
           class="rounded-lg bg-emerald-600 px-6 py-2.5 text-sm font-bold text-white shadow-2xs hover:bg-emerald-700 disabled:opacity-50 transition-colors"
           @click="handleReceive"
         >
-          {{ receiving ? 'Processando Entrada...' : 'Confirmar Recebimento e Salvar Estoque' }}
+          {{ receiving ? 'Processing receipt...' : 'Confirm Receipt and Update Stock' }}
         </button>
       </div>
     </div>

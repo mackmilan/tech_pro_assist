@@ -1,7 +1,7 @@
 {
   "name": "tech-pro-assist",
   "version": "1.0.0",
-  "description": "Tech Pro Assist - Infocell ERP refatorado para NestJS + TypeORM + SQLite3 e Vue 3 + Tailwind CSS",
+  "description": "Tech Assist Pro ERP built with NestJS, TypeORM, SQLite3, Vue 3, and Tailwind CSS",
   "private": true,
   "scripts": {
     "install:all": "npm --prefix backend install && npm --prefix frontend install",

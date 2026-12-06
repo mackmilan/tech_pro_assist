@@ -36,10 +36,10 @@ export class AuthService {
   async login(loginDto: LoginDto) {
     const user = await this.validateUser(loginDto.email, loginDto.password);
     if (!user) {
-      throw new UnauthorizedException('E-mail ou senha incorretos.');
+      throw new UnauthorizedException('Invalid email or password.');
     }
     if (!user.active) {
-      throw new UnauthorizedException('Usuário inativo no sistema.');
+      throw new UnauthorizedException('User account is inactive.');
     }
     const payload = { sub: user.id, email: user.email, name: user.name };
     return {
@@ -53,7 +53,7 @@ export class AuthService {
       where: { email: registerDto.email },
     });
     if (existing) {
-      throw new ConflictException('Já existe um usuário cadastrado com este e-mail.');
+      throw new ConflictException('A user with this email is already registered.');
     }
     const hashedPassword = await bcrypt.hash(registerDto.password, 10);
     const user = this.userRepository.create({

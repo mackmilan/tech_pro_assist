@@ -20,11 +20,11 @@ const showDeleteDialog = ref(false);
 const supplierToDelete = ref<Supplier | null>(null);
 
 const columns = [
-  { key: 'name', label: 'Fornecedor / Razão Social' },
-  { key: 'document', label: 'CNPJ / CPF' },
-  { key: 'email', label: 'E-mail' },
-  { key: 'phone', label: 'Telefone' },
-  { key: 'actions', label: 'Ações', class: 'text-right' },
+  { key: 'name', label: 'Supplier / Legal Name' },
+  { key: 'document', label: 'Tax ID (CNPJ / CPF)' },
+  { key: 'email', label: 'Email' },
+  { key: 'phone', label: 'Phone' },
+  { key: 'actions', label: 'Actions', class: 'text-right' },
 ];
 
 async function loadSuppliers() {
@@ -33,7 +33,7 @@ async function loadSuppliers() {
     const res = await api.get('/suppliers', { params: { search: search.value || undefined } });
     suppliers.value = res.data.data || [];
   } catch (err) {
-    console.error('Erro ao carregar fornecedores:', err);
+    console.error('Failed to load suppliers:', err);
   } finally {
     loading.value = false;
   }
@@ -60,7 +60,7 @@ function openEditModal(supplier: Supplier) {
 
 async function saveSupplier() {
   if (!form.value.name.trim()) {
-    modalError.value = 'Nome do fornecedor é obrigatório.';
+    modalError.value = 'Supplier name is required.';
     return;
   }
   saving.value = true;
@@ -74,7 +74,7 @@ async function saveSupplier() {
     showModal.value = false;
     loadSuppliers();
   } catch (err: any) {
-    modalError.value = err.response?.data?.message || 'Erro ao salvar fornecedor.';
+    modalError.value = err.response?.data?.message || 'Failed to save supplier.';
   } finally {
     saving.value = false;
   }
@@ -93,7 +93,7 @@ async function executeDelete() {
     supplierToDelete.value = null;
     loadSuppliers();
   } catch (err) {
-    console.error('Erro ao excluir fornecedor:', err);
+    console.error('Failed to delete supplier:', err);
   }
 }
 
@@ -104,16 +104,16 @@ onMounted(loadSuppliers);
   <div class="space-y-6">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600">ERP · Cadastros</p>
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Fornecedores</h1>
-        <p class="text-sm text-slate-500">Distribuidores e parceiros de compra de aparelhos e peças.</p>
+        <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600">ERP · Records</p>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Suppliers</h1>
+        <p class="text-sm text-slate-500">Distributors and purchasing partners for devices and parts.</p>
       </div>
       <button
         type="button"
         class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-2xs hover:bg-indigo-700 transition-colors"
         @click="openCreateModal"
       >
-        + Novo Fornecedor
+        + New Supplier
       </button>
     </div>
 
@@ -121,7 +121,7 @@ onMounted(loadSuppliers);
       <input
         v-model="search"
         type="text"
-        placeholder="Buscar fornecedores por nome, CNPJ, e-mail..."
+        placeholder="Search suppliers by name, tax ID, or email..."
         class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
         @input="loadSuppliers"
       />
@@ -131,7 +131,7 @@ onMounted(loadSuppliers);
       :columns="columns"
       :items="suppliers"
       :loading="loading"
-      empty-message="Nenhum fornecedor cadastrado."
+      empty-message="No suppliers found."
     >
       <template #row="{ item }">
         <td class="px-4 py-3 font-semibold text-slate-900">{{ item.name }}</td>
@@ -145,7 +145,7 @@ onMounted(loadSuppliers);
               class="text-xs font-semibold text-indigo-600 hover:text-indigo-900"
               @click="openEditModal(item)"
             >
-              Editar
+              Edit
             </button>
             <span class="text-slate-300">|</span>
             <button
@@ -153,7 +153,7 @@ onMounted(loadSuppliers);
               class="text-xs font-semibold text-red-600 hover:text-red-900"
               @click="confirmDelete(item)"
             >
-              Excluir
+              Delete
             </button>
           </div>
         </td>
@@ -162,24 +162,24 @@ onMounted(loadSuppliers);
 
     <Modal
       :show="showModal"
-      :title="editingSupplier ? 'Editar Fornecedor' : 'Novo Fornecedor'"
+      :title="editingSupplier ? 'Edit Supplier' : 'New Supplier'"
       max-width="md"
       @close="showModal = false"
     >
       <div class="space-y-4">
         <div v-if="modalError" class="rounded-lg bg-red-50 p-3 text-sm text-red-700">{{ modalError }}</div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700">Razão Social / Nome Fantasia *</label>
+          <label class="block text-xs font-semibold text-slate-700">Legal / Trade Name *</label>
           <input
             v-model="form.name"
             type="text"
             required
-            placeholder="Ex: Tech Mobile Distribuidora Ltda"
+            placeholder="e.g. Tech Mobile Distribution Company"
             class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
           />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700">CNPJ ou CPF</label>
+          <label class="block text-xs font-semibold text-slate-700">Brazilian Tax ID (CNPJ / CPF)</label>
           <input
             v-model="form.document"
             type="text"
@@ -189,16 +189,16 @@ onMounted(loadSuppliers);
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-700">E-mail</label>
+            <label class="block text-xs font-semibold text-slate-700">Email</label>
             <input
               v-model="form.email"
               type="email"
-              placeholder="contato@fornecedor.com"
+              placeholder="contact@supplier.com"
               class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700">Telefone / WhatsApp</label>
+            <label class="block text-xs font-semibold text-slate-700">Phone / WhatsApp</label>
             <input
               v-model="form.phone"
               type="text"
@@ -214,7 +214,7 @@ onMounted(loadSuppliers);
           class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
           @click="showModal = false"
         >
-          Cancelar
+          Cancel
         </button>
         <button
           type="button"
@@ -222,16 +222,16 @@ onMounted(loadSuppliers);
           class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
           @click="saveSupplier"
         >
-          {{ saving ? 'Salvando...' : 'Salvar' }}
+          {{ saving ? 'Saving...' : 'Save' }}
         </button>
       </template>
     </Modal>
 
     <ConfirmationDialog
       :show="showDeleteDialog"
-      title="Excluir Fornecedor"
-      :message="`Tem certeza que deseja excluir o fornecedor '${supplierToDelete?.name}'?`"
-      confirm-label="Sim, Excluir"
+      title="Delete Supplier"
+      :message="`Are you sure you want to delete supplier '${supplierToDelete?.name}'?`"
+      confirm-label="Yes, Delete"
       danger
       @confirm="executeDelete"
       @cancel="showDeleteDialog = false"

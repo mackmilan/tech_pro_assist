@@ -21,13 +21,13 @@ const actionType = ref<'send' | 'receive' | 'cancel'>('send');
 const activeTransfer = ref<StockTransfer | null>(null);
 
 const columns = [
-  { key: 'number', label: 'Número' },
-  { key: 'fromBranch', label: 'Origem' },
-  { key: 'toBranch', label: 'Destino' },
-  { key: 'transferDate', label: 'Data Envio' },
-  { key: 'itemCount', label: 'Qtd Itens' },
+  { key: 'number', label: 'Number' },
+  { key: 'fromBranch', label: 'Source' },
+  { key: 'toBranch', label: 'Destination' },
+  { key: 'transferDate', label: 'Transfer Date' },
+  { key: 'itemCount', label: 'Item Count' },
   { key: 'status', label: 'Status' },
-  { key: 'actions', label: 'Ações', class: 'text-right' },
+  { key: 'actions', label: 'Actions', class: 'text-right' },
 ];
 
 async function loadTransfers() {
@@ -43,7 +43,7 @@ async function loadTransfers() {
     transfers.value = res.data.data || [];
     total.value = res.data.total || 0;
   } catch (err) {
-    console.error('Erro ao carregar transferências:', err);
+    console.error('Failed to load transfers:', err);
   } finally {
     loading.value = false;
   }
@@ -74,20 +74,20 @@ async function executeAction() {
     activeTransfer.value = null;
     loadTransfers();
   } catch (err: any) {
-    alert(err.response?.data?.message || 'Erro ao processar ação de transferência.');
+    alert(err.response?.data?.message || 'Failed to process transfer action.');
   }
 }
 
 function statusBadge(status: string) {
   switch (status) {
     case 'pending':
-      return { label: 'Pendente (Aguardando Envio)', class: 'bg-amber-50 text-amber-700' };
+      return { label: 'Pending (Awaiting Dispatch)', class: 'bg-amber-50 text-amber-700' };
     case 'in_transit':
-      return { label: 'Em Trânsito 🚚', class: 'bg-blue-50 text-blue-700 font-bold' };
+      return { label: 'In Transit 🚚', class: 'bg-blue-50 text-blue-700 font-bold' };
     case 'completed':
-      return { label: 'Concluída ✅', class: 'bg-emerald-50 text-emerald-700 font-bold' };
+      return { label: 'Completed ✅', class: 'bg-emerald-50 text-emerald-700 font-bold' };
     case 'cancelled':
-      return { label: 'Cancelada', class: 'bg-red-50 text-red-700' };
+      return { label: 'Cancelled', class: 'bg-red-50 text-red-700' };
     default:
       return { label: status, class: 'bg-slate-100 text-slate-700' };
   }
@@ -100,17 +100,17 @@ onMounted(loadTransfers);
   <div class="space-y-6">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600">ERP · Estoque</p>
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Transferências entre Filiais</h1>
+        <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600">ERP · Inventory</p>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Transfers Between Branches</h1>
         <p class="text-sm text-slate-500">
-          Remessas de produtos e aparelhos com rastreamento de envio, trânsito e conferência de destino.
+          Ship products and devices with tracking for dispatch, transit, and destination verification.
         </p>
       </div>
       <RouterLink
-        to="/erp/transferencias/nova"
+        to="/erp/stock-transfers/new"
         class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-2xs hover:bg-indigo-700 transition-colors"
       >
-        + Nova Transferência
+        + New Transfer
       </RouterLink>
     </div>
 
@@ -118,7 +118,7 @@ onMounted(loadTransfers);
       <input
         v-model="search"
         type="text"
-        placeholder="Buscar transferência por número, produto..."
+        placeholder="Search transfers by number or product..."
         class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
         @input="page = 1; loadTransfers()"
       />
@@ -131,7 +131,7 @@ onMounted(loadTransfers);
       :total="total"
       :page="page"
       :per-page="perPage"
-      empty-message="Nenhuma transferência registrada."
+      empty-message="No transfers found."
       @page-change="handlePageChange"
     >
       <template #row="{ item }">
@@ -139,7 +139,7 @@ onMounted(loadTransfers);
         <td class="px-4 py-3 font-medium text-slate-800">{{ item.fromBranch?.name || '—' }}</td>
         <td class="px-4 py-3 font-medium text-slate-800">{{ item.toBranch?.name || '—' }}</td>
         <td class="px-4 py-3 text-slate-600 text-xs">{{ item.transferDate }}</td>
-        <td class="px-4 py-3 text-xs text-slate-700 font-semibold">{{ item.items?.length || 0 }} produto(s)</td>
+        <td class="px-4 py-3 text-xs text-slate-700 font-semibold">{{ item.items?.length || 0 }} item(s)</td>
         <td class="px-4 py-3">
           <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold" :class="statusBadge(item.status).class">
             {{ statusBadge(item.status).label }}
@@ -154,14 +154,14 @@ onMounted(loadTransfers);
                 class="rounded bg-indigo-600 px-2.5 py-1 text-xs font-semibold text-white shadow-2xs hover:bg-indigo-700"
                 @click="promptAction(item, 'send')"
               >
-                Despachar
+                Dispatch
               </button>
               <button
                 type="button"
                 class="text-xs font-semibold text-red-600 hover:text-red-900"
                 @click="promptAction(item, 'cancel')"
               >
-                Cancelar
+                Cancel
               </button>
             </template>
 
@@ -172,20 +172,20 @@ onMounted(loadTransfers);
                 class="rounded bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white shadow-2xs hover:bg-emerald-700"
                 @click="promptAction(item, 'receive')"
               >
-                Receber no Destino
+                Receive at Destination
               </button>
               <button
                 type="button"
                 class="text-xs font-semibold text-red-600 hover:text-red-900"
                 @click="promptAction(item, 'cancel')"
               >
-                Cancelar
+                Cancel
               </button>
             </template>
 
             <!-- Completed or Cancelled -->
             <template v-else>
-              <span class="text-xs text-slate-400 font-medium">Finalizado</span>
+              <span class="text-xs text-slate-400 font-medium">Completed</span>
             </template>
           </div>
         </td>
@@ -194,13 +194,13 @@ onMounted(loadTransfers);
 
     <ConfirmationDialog
       :show="showActionDialog"
-      :title="actionType === 'send' ? 'Despachar Transferência' : (actionType === 'receive' ? 'Receber Transferência' : 'Cancelar Transferência')"
+      :title="actionType === 'send' ? 'Dispatch Transfer' : (actionType === 'receive' ? 'Receive Transfer' : 'Cancel Transfer')"
       :message="actionType === 'send'
-        ? `Confirmar envio da transferência ${activeTransfer?.number}? O estoque será debitado da filial de origem.`
+        ? `Confirm dispatch of transfer ${activeTransfer?.number}? Stock will be deducted from the source branch.`
         : (actionType === 'receive'
-          ? `Confirmar recebimento da transferência ${activeTransfer?.number}? O saldo será creditado na filial de destino.`
-          : `Deseja realmente cancelar a transferência ${activeTransfer?.number}? Se já estiver em trânsito, o saldo de origem será estornado.`)"
-      :confirm-label="actionType === 'send' ? 'Sim, Despachar' : (actionType === 'receive' ? 'Sim, Receber' : 'Sim, Cancelar')"
+          ? `Confirm receipt of transfer ${activeTransfer?.number}? Stock will be added to the destination branch.`
+          : `Are you sure you want to cancel transfer ${activeTransfer?.number}? If it is already in transit, the source stock will be restored.`)"
+      :confirm-label="actionType === 'send' ? 'Yes, Dispatch' : (actionType === 'receive' ? 'Yes, Receive' : 'Yes, Cancel')"
       :danger="actionType === 'cancel'"
       @confirm="executeAction"
       @cancel="showActionDialog = false"

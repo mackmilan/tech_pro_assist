@@ -24,7 +24,7 @@ const error = ref('');
 
 async function save() {
   if (!form.value.name.trim() || !form.value.code.trim()) {
-    error.value = 'Nome e código da localização são obrigatórios.';
+    error.value = 'Location name and code are required.';
     return;
   }
   loading.value = true;
@@ -38,7 +38,7 @@ async function save() {
     form.value = { name: '', code: '', type: 'storage' };
     emit('close');
   } catch (err: any) {
-    error.value = err.response?.data?.message || 'Erro ao criar localização de estoque.';
+    error.value = err.response?.data?.message || 'Failed to create stock location.';
   } finally {
     loading.value = false;
   }
@@ -46,38 +46,38 @@ async function save() {
 </script>
 
 <template>
-  <Modal :show="show" title="Criar Localização de Estoque" max-width="md" @close="emit('close')">
+  <Modal :show="show" title="Create Stock Location" max-width="md" @close="emit('close')">
     <div class="space-y-4">
       <div v-if="error" class="rounded-lg bg-red-50 p-3 text-sm text-red-700">{{ error }}</div>
       <div>
-        <label class="block text-sm font-medium text-slate-700">Nome da Localização *</label>
+        <label class="block text-sm font-medium text-slate-700">Location Name *</label>
         <input
           v-model="form.name"
           type="text"
-          placeholder="Ex: Prateleira B - Sala 2"
+          placeholder="e.g. Shelf B - Room 2"
           class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
         />
       </div>
       <div class="grid grid-cols-2 gap-3">
         <div>
-          <label class="block text-sm font-medium text-slate-700">Código / Identificador *</label>
+          <label class="block text-sm font-medium text-slate-700">Code / Identifier *</label>
           <input
             v-model="form.code"
             type="text"
-            placeholder="Ex: PRAT-B2"
+            placeholder="e.g. PRAT-B2"
             class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
           />
         </div>
         <div>
-          <label class="block text-sm font-medium text-slate-700">Tipo</label>
+          <label class="block text-sm font-medium text-slate-700">Type</label>
           <select
             v-model="form.type"
             class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
           >
-            <option value="storage">Depósito / Estoque</option>
-            <option value="showcase">Vitrine / Exposição</option>
-            <option value="counter">Balcão de Atendimento</option>
-            <option value="technical_bench">Bancada Técnica</option>
+            <option value="storage">Warehouse / Storage</option>
+            <option value="showcase">Showcase / Display</option>
+            <option value="counter">Service Counter</option>
+            <option value="technical_bench">Repair Bench</option>
           </select>
         </div>
       </div>
@@ -88,7 +88,7 @@ async function save() {
         class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
         @click="emit('close')"
       >
-        Cancelar
+        Cancel
       </button>
       <button
         type="button"
@@ -96,7 +96,7 @@ async function save() {
         class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
         @click="save"
       >
-        {{ loading ? 'Salvando...' : 'Salvar Localização' }}
+        {{ loading ? 'Saving...' : 'Save Location' }}
       </button>
     </template>
   </Modal>

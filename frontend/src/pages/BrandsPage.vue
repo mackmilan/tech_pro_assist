@@ -20,9 +20,9 @@ const showDeleteDialog = ref(false);
 const brandToDelete = ref<Brand | null>(null);
 
 const columns = [
-  { key: 'name', label: 'Nome da Marca' },
+  { key: 'name', label: 'Brand Name' },
   { key: 'active', label: 'Status' },
-  { key: 'actions', label: 'Ações', class: 'text-right' },
+  { key: 'actions', label: 'Actions', class: 'text-right' },
 ];
 
 async function loadBrands() {
@@ -31,7 +31,7 @@ async function loadBrands() {
     const res = await api.get('/brands', { params: { search: search.value || undefined } });
     brands.value = res.data.data || [];
   } catch (err) {
-    console.error('Erro ao carregar marcas:', err);
+    console.error('Failed to load brands:', err);
   } finally {
     loading.value = false;
   }
@@ -53,7 +53,7 @@ function openEditModal(brand: Brand) {
 
 async function saveBrand() {
   if (!form.value.name.trim()) {
-    modalError.value = 'Nome da marca é obrigatório.';
+    modalError.value = 'Brand name is required.';
     return;
   }
   saving.value = true;
@@ -67,7 +67,7 @@ async function saveBrand() {
     showModal.value = false;
     loadBrands();
   } catch (err: any) {
-    modalError.value = err.response?.data?.message || 'Erro ao salvar marca.';
+    modalError.value = err.response?.data?.message || 'Failed to save brand.';
   } finally {
     saving.value = false;
   }
@@ -86,7 +86,7 @@ async function executeDelete() {
     brandToDelete.value = null;
     loadBrands();
   } catch (err) {
-    console.error('Erro ao excluir marca:', err);
+    console.error('Failed to delete brand:', err);
   }
 }
 
@@ -97,16 +97,16 @@ onMounted(loadBrands);
   <div class="space-y-6">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600">ERP · Cadastros</p>
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Marcas e Fabricantes</h1>
-        <p class="text-sm text-slate-500">Fabricantes e parceiros de dispositivos e acessórios.</p>
+        <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600">ERP · Records</p>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Brands and Manufacturers</h1>
+        <p class="text-sm text-slate-500">Manufacturers and partners for devices and accessories.</p>
       </div>
       <button
         type="button"
         class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-2xs hover:bg-indigo-700 transition-colors"
         @click="openCreateModal"
       >
-        + Nova Marca
+        + New Brand
       </button>
     </div>
 
@@ -114,7 +114,7 @@ onMounted(loadBrands);
       <input
         v-model="search"
         type="text"
-        placeholder="Buscar marcas..."
+        placeholder="Search brands..."
         class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
         @input="loadBrands"
       />
@@ -124,7 +124,7 @@ onMounted(loadBrands);
       :columns="columns"
       :items="brands"
       :loading="loading"
-      empty-message="Nenhuma marca cadastrada."
+      empty-message="No brands found."
     >
       <template #row="{ item }">
         <td class="px-4 py-3 font-semibold text-slate-900">{{ item.name }}</td>
@@ -133,7 +133,7 @@ onMounted(loadBrands);
             class="inline-flex rounded-full px-2 py-0.5 text-xs font-semibold"
             :class="item.active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'"
           >
-            {{ item.active ? 'Ativo' : 'Inativo' }}
+            {{ item.active ? 'Active' : 'Inactive' }}
           </span>
         </td>
         <td class="px-4 py-3 text-right">
@@ -143,7 +143,7 @@ onMounted(loadBrands);
               class="text-xs font-semibold text-indigo-600 hover:text-indigo-900"
               @click="openEditModal(item)"
             >
-              Editar
+              Edit
             </button>
             <span class="text-slate-300">|</span>
             <button
@@ -151,7 +151,7 @@ onMounted(loadBrands);
               class="text-xs font-semibold text-red-600 hover:text-red-900"
               @click="confirmDelete(item)"
             >
-              Excluir
+              Delete
             </button>
           </div>
         </td>
@@ -160,26 +160,26 @@ onMounted(loadBrands);
 
     <Modal
       :show="showModal"
-      :title="editingBrand ? 'Editar Marca' : 'Nova Marca'"
+      :title="editingBrand ? 'Edit Brand' : 'New Brand'"
       max-width="md"
       @close="showModal = false"
     >
       <div class="space-y-4">
         <div v-if="modalError" class="rounded-lg bg-red-50 p-3 text-sm text-red-700">{{ modalError }}</div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700">Nome da Marca *</label>
+          <label class="block text-xs font-semibold text-slate-700">Brand Name *</label>
           <input
             v-model="form.name"
             type="text"
             required
-            placeholder="Ex: Apple"
+            placeholder="e.g. Apple"
             class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
           />
         </div>
         <div>
           <label class="inline-flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer">
             <input v-model="form.active" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-            Marca Ativa
+            Brand Active
           </label>
         </div>
       </div>
@@ -189,7 +189,7 @@ onMounted(loadBrands);
           class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
           @click="showModal = false"
         >
-          Cancelar
+          Cancel
         </button>
         <button
           type="button"
@@ -197,16 +197,16 @@ onMounted(loadBrands);
           class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
           @click="saveBrand"
         >
-          {{ saving ? 'Salvando...' : 'Salvar' }}
+          {{ saving ? 'Saving...' : 'Save' }}
         </button>
       </template>
     </Modal>
 
     <ConfirmationDialog
       :show="showDeleteDialog"
-      title="Excluir Marca"
-      :message="`Tem certeza que deseja excluir a marca '${brandToDelete?.name}'?`"
-      confirm-label="Sim, Excluir"
+      title="Delete Brand"
+      :message="`Are you sure you want to delete brand '${brandToDelete?.name}'?`"
+      confirm-label="Yes, Delete"
       danger
       @confirm="executeDelete"
       @cancel="showDeleteDialog = false"

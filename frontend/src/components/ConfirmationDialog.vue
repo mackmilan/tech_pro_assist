@@ -26,7 +26,7 @@ const emit = defineEmits<{
         class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
         @click="emit('cancel')"
       >
-        {{ cancelLabel || 'Cancelar' }}
+        {{ cancelLabel || 'Cancel' }}
       </button>
       <button
         type="button"
@@ -34,7 +34,7 @@ const emit = defineEmits<{
         :class="danger ? 'bg-red-600 hover:bg-red-700' : 'bg-indigo-600 hover:bg-indigo-700'"
         @click="emit('confirm')"
       >
-        {{ confirmLabel || 'Confirmar' }}
+        {{ confirmLabel || 'Confirm' }}
       </button>
     </template>
   </Modal>

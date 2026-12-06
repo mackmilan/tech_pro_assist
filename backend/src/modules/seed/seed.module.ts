@@ -10,6 +10,7 @@ import { Brand } from '../erp/brands/brand.entity';
 import { Product } from '../erp/products/product.entity';
 import { Supplier } from '../erp/suppliers/supplier.entity';
 import { StockItem } from '../erp/stock/stock-item.entity';
+import { ProductAttribute } from '../erp/product-attributes/product-attribute.entity';
 import { SeedService } from './seed.service';
 
 @Module({
@@ -25,6 +26,7 @@ import { SeedService } from './seed.service';
       Product,
       Supplier,
       StockItem,
+      ProductAttribute,
     ]),
   ],
   providers: [SeedService],

@@ -20,9 +20,9 @@ const showDeleteDialog = ref(false);
 const conditionToDelete = ref<ProductCondition | null>(null);
 
 const columns = [
-  { key: 'name', label: 'Condição' },
+  { key: 'name', label: 'Condition' },
   { key: 'active', label: 'Status' },
-  { key: 'actions', label: 'Ações', class: 'text-right' },
+  { key: 'actions', label: 'Actions', class: 'text-right' },
 ];
 
 async function loadConditions() {
@@ -31,7 +31,7 @@ async function loadConditions() {
     const res = await api.get('/product-conditions', { params: { search: search.value || undefined } });
     conditions.value = res.data.data || [];
   } catch (err) {
-    console.error('Erro ao carregar condições:', err);
+    console.error('Failed to load product conditions:', err);
   } finally {
     loading.value = false;
   }
@@ -53,7 +53,7 @@ function openEditModal(condition: ProductCondition) {
 
 async function saveCondition() {
   if (!form.value.name.trim()) {
-    modalError.value = 'Nome da condição é obrigatório.';
+    modalError.value = 'Condition name is required.';
     return;
   }
   saving.value = true;
@@ -67,7 +67,7 @@ async function saveCondition() {
     showModal.value = false;
     loadConditions();
   } catch (err: any) {
-    modalError.value = err.response?.data?.message || 'Erro ao salvar condição.';
+    modalError.value = err.response?.data?.message || 'Failed to save condition.';
   } finally {
     saving.value = false;
   }
@@ -86,7 +86,7 @@ async function executeDelete() {
     conditionToDelete.value = null;
     loadConditions();
   } catch (err) {
-    console.error('Erro ao excluir condição:', err);
+    console.error('Failed to delete condition:', err);
   }
 }
 
@@ -97,16 +97,16 @@ onMounted(loadConditions);
   <div class="space-y-6">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600">ERP · Cadastros</p>
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Condições de Conservação</h1>
-        <p class="text-sm text-slate-500">Graduações de estado físico para celulares novos e seminovos.</p>
+        <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600">ERP · Records</p>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Product Conditions</h1>
+        <p class="text-sm text-slate-500">Physical condition ratings for new and pre-owned devices.</p>
       </div>
       <button
         type="button"
         class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-2xs hover:bg-indigo-700 transition-colors"
         @click="openCreateModal"
       >
-        + Nova Condição
+        + New Condition
       </button>
     </div>
 
@@ -114,7 +114,7 @@ onMounted(loadConditions);
       <input
         v-model="search"
         type="text"
-        placeholder="Buscar condições..."
+        placeholder="Search conditions..."
         class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
         @input="loadConditions"
       />
@@ -124,7 +124,7 @@ onMounted(loadConditions);
       :columns="columns"
       :items="conditions"
       :loading="loading"
-      empty-message="Nenhuma condição cadastrada."
+      empty-message="No conditions found."
     >
       <template #row="{ item }">
         <td class="px-4 py-3 font-semibold text-slate-900">{{ item.name }}</td>
@@ -133,7 +133,7 @@ onMounted(loadConditions);
             class="inline-flex rounded-full px-2 py-0.5 text-xs font-semibold"
             :class="item.active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'"
           >
-            {{ item.active ? 'Ativo' : 'Inativo' }}
+            {{ item.active ? 'Active' : 'Inactive' }}
           </span>
         </td>
         <td class="px-4 py-3 text-right">
@@ -143,7 +143,7 @@ onMounted(loadConditions);
               class="text-xs font-semibold text-indigo-600 hover:text-indigo-900"
               @click="openEditModal(item)"
             >
-              Editar
+              Edit
             </button>
             <span class="text-slate-300">|</span>
             <button
@@ -151,7 +151,7 @@ onMounted(loadConditions);
               class="text-xs font-semibold text-red-600 hover:text-red-900"
               @click="confirmDelete(item)"
             >
-              Excluir
+              Delete
             </button>
           </div>
         </td>
@@ -160,26 +160,26 @@ onMounted(loadConditions);
 
     <Modal
       :show="showModal"
-      :title="editingCondition ? 'Editar Condição' : 'Nova Condição'"
+      :title="editingCondition ? 'Edit Condition' : 'New Condition'"
       max-width="md"
       @close="showModal = false"
     >
       <div class="space-y-4">
         <div v-if="modalError" class="rounded-lg bg-red-50 p-3 text-sm text-red-700">{{ modalError }}</div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700">Nome da Condição *</label>
+          <label class="block text-xs font-semibold text-slate-700">Condition Name *</label>
           <input
             v-model="form.name"
             type="text"
             required
-            placeholder="Ex: Seminovo Excelente (Grau A)"
+            placeholder="e.g. Excellent Condition (Grade A)"
             class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
           />
         </div>
         <div>
           <label class="inline-flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer">
             <input v-model="form.active" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-            Condição Ativa
+            Condition Active
           </label>
         </div>
       </div>
@@ -189,7 +189,7 @@ onMounted(loadConditions);
           class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
           @click="showModal = false"
         >
-          Cancelar
+          Cancel
         </button>
         <button
           type="button"
@@ -197,16 +197,16 @@ onMounted(loadConditions);
           class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
           @click="saveCondition"
         >
-          {{ saving ? 'Salvando...' : 'Salvar' }}
+          {{ saving ? 'Saving...' : 'Save' }}
         </button>
       </template>
     </Modal>
 
     <ConfirmationDialog
       :show="showDeleteDialog"
-      title="Excluir Condição"
-      :message="`Tem certeza que deseja excluir a condição '${conditionToDelete?.name}'?`"
-      confirm-label="Sim, Excluir"
+      title="Delete Condition"
+      :message="`Are you sure you want to delete condition '${conditionToDelete?.name}'?`"
+      confirm-label="Yes, Delete"
       danger
       @confirm="executeDelete"
       @cancel="showDeleteDialog = false"

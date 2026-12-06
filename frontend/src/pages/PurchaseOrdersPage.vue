@@ -26,12 +26,12 @@ const showCancelDialog = ref(false);
 const orderToCancel = ref<PurchaseOrder | null>(null);
 
 const columns = [
-  { key: 'number', label: 'Número' },
-  { key: 'supplier', label: 'Fornecedor' },
-  { key: 'orderDate', label: 'Data Pedido' },
+  { key: 'number', label: 'Number' },
+  { key: 'supplier', label: 'Supplier' },
+  { key: 'orderDate', label: 'Order Date' },
   { key: 'total', label: 'Total (R$)' },
   { key: 'status', label: 'Status' },
-  { key: 'actions', label: 'Ações', class: 'text-right' },
+  { key: 'actions', label: 'Actions', class: 'text-right' },
 ];
 
 async function loadSuppliers() {
@@ -59,7 +59,7 @@ async function loadOrders() {
     orders.value = res.data.data || [];
     total.value = res.data.total || 0;
   } catch (err) {
-    console.error('Erro ao carregar compras:', err);
+    console.error('Failed to load purchase orders:', err);
   } finally {
     loading.value = false;
   }
@@ -75,7 +75,7 @@ async function approveOrder(order: PurchaseOrder) {
     await api.post(`/purchase-orders/${order.id}/approve`);
     loadOrders();
   } catch (err: any) {
-    alert(err.response?.data?.message || 'Erro ao aprovar pedido.');
+    alert(err.response?.data?.message || 'Failed to approve purchase order.');
   }
 }
 
@@ -92,24 +92,24 @@ async function executeCancel() {
     orderToCancel.value = null;
     loadOrders();
   } catch (err: any) {
-    alert(err.response?.data?.message || 'Erro ao cancelar pedido.');
+    alert(err.response?.data?.message || 'Failed to cancel purchase order.');
   }
 }
 
 function formatCurrency(val?: number) {
-  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val || 0);
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'BRL' }).format(val || 0);
 }
 
 function statusBadge(status: string) {
   switch (status) {
     case 'draft':
-      return { label: 'Rascunho', class: 'bg-slate-100 text-slate-700' };
+      return { label: 'Draft', class: 'bg-slate-100 text-slate-700' };
     case 'approved':
-      return { label: 'Aprovado / Aguardando', class: 'bg-blue-50 text-blue-700' };
+      return { label: 'Approved / Awaiting Receipt', class: 'bg-blue-50 text-blue-700' };
     case 'received':
-      return { label: 'Recebido no Estoque', class: 'bg-emerald-50 text-emerald-700 font-bold' };
+      return { label: 'Received into Stock', class: 'bg-emerald-50 text-emerald-700 font-bold' };
     case 'cancelled':
-      return { label: 'Cancelado', class: 'bg-red-50 text-red-700' };
+      return { label: 'Cancelled', class: 'bg-red-50 text-red-700' };
     default:
       return { label: status, class: 'bg-slate-100 text-slate-700' };
   }
@@ -125,36 +125,36 @@ onMounted(async () => {
   <div class="space-y-6">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600">ERP · Compras</p>
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Ordens de Compra</h1>
-        <p class="text-sm text-slate-500">Gestão de aquisições de fornecedores e recebimento com conferência de IMEI.</p>
+        <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600">ERP · Purchasing</p>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Purchase Orders</h1>
+        <p class="text-sm text-slate-500">Manage supplier purchases and receive items with IMEI verification.</p>
       </div>
       <RouterLink
-        to="/erp/compras/novo"
+        to="/erp/purchase-orders/new"
         class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-2xs hover:bg-indigo-700 transition-colors"
       >
-        + Nova Compra
+        + New Purchase Order
       </RouterLink>
     </div>
 
     <!-- Filters Bar -->
     <div class="grid gap-3 sm:grid-cols-3 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
       <div>
-        <label class="block text-xs font-medium text-slate-600 mb-1">Buscar por número ou fornecedor</label>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Search by order number or supplier</label>
         <input
           v-model="search"
           type="text"
-          placeholder="Ex: PC-2026..."
+          placeholder="e.g. PC-2026..."
           class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
           @input="page = 1; loadOrders()"
         />
       </div>
       <div>
-        <label class="block text-xs font-medium text-slate-600 mb-1">Fornecedor</label>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Supplier</label>
         <SearchableCombobox
           v-model="selectedSupplier"
-          :options="[{ value: '', label: 'Todos os fornecedores' }, ...suppliers.map(s => ({ value: s.id, label: s.name }))]"
-          placeholder="Todos os fornecedores"
+          :options="[{ value: '', label: 'All suppliers' }, ...suppliers.map(s => ({ value: s.id, label: s.name }))]"
+          placeholder="All suppliers"
           @update:model-value="page = 1; loadOrders()"
         />
       </div>
@@ -163,13 +163,13 @@ onMounted(async () => {
         <SearchableCombobox
           v-model="selectedStatus"
           :options="[
-            { value: '', label: 'Todos os status' },
-            { value: 'draft', label: 'Rascunho' },
-            { value: 'approved', label: 'Aprovado' },
-            { value: 'received', label: 'Recebido' },
-            { value: 'cancelled', label: 'Cancelado' },
+            { value: '', label: 'All statuses' },
+            { value: 'draft', label: 'Draft' },
+            { value: 'approved', label: 'Approved' },
+            { value: 'received', label: 'Received' },
+            { value: 'cancelled', label: 'Cancelled' },
           ]"
-          placeholder="Todos os status"
+          placeholder="All statuses"
           @update:model-value="page = 1; loadOrders()"
         />
       </div>
@@ -183,7 +183,7 @@ onMounted(async () => {
       :total="total"
       :page="page"
       :per-page="perPage"
-      empty-message="Nenhuma ordem de compra cadastrada."
+      empty-message="No purchase orders found."
       @page-change="handlePageChange"
     >
       <template #row="{ item }">
@@ -205,47 +205,47 @@ onMounted(async () => {
                 class="rounded bg-indigo-50 px-2 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
                 @click="approveOrder(item)"
               >
-                Aprovar
+                Approve
               </button>
               <RouterLink
-                :to="`/erp/compras/${item.id}/editar`"
+                :to="`/erp/purchase-orders/${item.id}/edit`"
                 class="text-xs font-semibold text-slate-600 hover:text-slate-900"
               >
-                Editar
+                Edit
               </RouterLink>
               <button
                 type="button"
                 class="text-xs font-semibold text-red-600 hover:text-red-900"
                 @click="confirmCancel(item)"
               >
-                Cancelar
+                Cancel
               </button>
             </template>
 
             <!-- If Approved -->
             <template v-else-if="item.status === 'approved'">
               <RouterLink
-                :to="`/erp/compras/${item.id}/receber`"
+                :to="`/erp/purchase-orders/${item.id}/receive`"
                 class="rounded bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white shadow-2xs hover:bg-emerald-700"
               >
-                Receber Mercadorias
+                Receive Goods
               </RouterLink>
               <button
                 type="button"
                 class="text-xs font-semibold text-red-600 hover:text-red-900"
                 @click="confirmCancel(item)"
               >
-                Cancelar
+                Cancel
               </button>
             </template>
 
             <!-- If Received or Cancelled -->
             <template v-else>
               <RouterLink
-                :to="`/erp/compras/${item.id}/editar`"
+                :to="`/erp/purchase-orders/${item.id}/edit`"
                 class="text-xs font-semibold text-indigo-600 hover:text-indigo-900"
               >
-                Visualizar
+                View
               </RouterLink>
             </template>
           </div>
@@ -255,9 +255,9 @@ onMounted(async () => {
 
     <ConfirmationDialog
       :show="showCancelDialog"
-      title="Cancelar Pedido de Compra"
-      :message="`Deseja realmente cancelar o pedido ${orderToCancel?.number}?`"
-      confirm-label="Sim, Cancelar"
+      title="Cancel Purchase Order"
+      :message="`Are you sure you want to cancel purchase order ${orderToCancel?.number}?`"
+      confirm-label="Yes, Cancel"
       danger
       @confirm="executeCancel"
       @cancel="showCancelDialog = false"

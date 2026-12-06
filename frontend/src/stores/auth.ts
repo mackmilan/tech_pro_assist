@@ -29,7 +29,7 @@ export const useAuthStore = defineStore('auth', {
         await this.loadBranches();
         return true;
       } catch (err: any) {
-        this.error = err.response?.data?.message || 'Falha na autenticação. Verifique suas credenciais.';
+        this.error = err.response?.data?.message || 'Authentication failed. Check your credentials.';
         return false;
       } finally {
         this.loading = false;
@@ -55,7 +55,7 @@ export const useAuthStore = defineStore('auth', {
           this.setActiveBranch(this.branches[0]);
         }
       } catch (err) {
-        console.error('Erro ao carregar filiais:', err);
+        console.error('Failed to load branches:', err);
       }
     },
 

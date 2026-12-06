@@ -36,7 +36,7 @@ export class ProductFiscalAttributesService {
       where: { id },
       relations: ['product', 'category'],
     });
-    if (!pfa) throw new NotFoundException('Atributo fiscal não encontrado.');
+    if (!pfa) throw new NotFoundException('Tax attribute not found.');
     return pfa;
   }
 
